@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Wklej dowolny tekst, zakryj wybrane słowa i odtwarzaj go z pamięci, litera po literze.">
 <title>Cover &amp; Recall: zakrywanie słów w dowolnym tekście</title>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 
@@ -22,11 +23,7 @@
   --teal-dk:#0a4144;
   --teal-lt:#e0f0ef;
   --cover:#2fa3a6;
-  --cover-edge:#1d7a7d;
-  --cover-marked:#f2b32e;
-  --cover-marked-edge:#b77d06;
   --done-line:rgba(31,157,85,.6);
-  --marked-line:rgba(35,82,184,.7);
   --rust:#c9452c;
   --rust-dk:#8d2c19;
   --amber:#e39400;
@@ -36,16 +33,17 @@
   --blue:#2352b8;
   --blue-dk:#173a86;
 
-  --display:'Exo 2',sans-serif;
-  --ui:'Exo 2',sans-serif;
-  --read:'Exo 2',sans-serif;
+  --display:'Red Hat Display',sans-serif;
+  --ui:'Red Hat Text',sans-serif;
+  --read:'Red Hat Text',sans-serif;
 
   --gap-in:1.35rem;
   --gap-out:3.2rem;
   --stage-size:2rem;
 }
 
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip}
 body{
   font-family:var(--ui);
   background-color:var(--bg);
@@ -66,11 +64,6 @@ h1{
   font-family:var(--display);font-weight:900;
   font-size:clamp(2.4rem,6.2vw,4.4rem);line-height:1.02;
   letter-spacing:-.03em;
-}
-h1 .grad{
-  background:linear-gradient(105deg,var(--teal) 0%,var(--blue) 45%,var(--rust) 100%);
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;
 }
 .lede{max-width:640px;margin:1rem auto 0;font-size:1.12rem;color:var(--ink-soft)}
 
@@ -103,20 +96,21 @@ textarea:focus{outline:none;border-color:var(--teal);background:#fff}
 .brace-tip{margin-top:.9rem;font-size:.98rem;color:var(--ink-soft)}
 .brace-tip code{
   font-family:var(--ui);font-weight:700;
-  background:var(--amber);color:#2a1a00;
+  background:var(--cover);color:#fff;
   padding:.1rem .45rem;border-radius:6px;
 }
 .editor-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+.editor-actions .io{display:flex;gap:.7rem;flex-wrap:wrap;margin-left:auto}
 
 /* ══════════ BUTTONS ══════════ */
 .btn{
-  --edge:#0b5a5e;
   font-family:var(--ui);font-weight:700;font-size:1rem;
   padding:.72rem 1.35rem;border:none;border-radius:12px;
   cursor:pointer;color:#fff;
-  background-color:#17878b;
-  background-image:linear-gradient(125deg,#22a5a1 0%,#14808b 100%);
+  background-color:#137a7e;
+  background-image:linear-gradient(125deg,#16878a 0%,#10727c 100%);
   transition:transform .12s ease,filter .15s ease;
+  will-change:transform;
   position:relative;
 }
 .btn:hover{transform:scale(1.04);filter:brightness(1.06)}
@@ -126,11 +120,9 @@ textarea:focus{outline:none;border-color:var(--teal);background:#fff}
 .btn:focus{outline:none}
 .btn:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 
-.btn.rust{--edge:#8d2c19;background-color:#d2543a;background-image:linear-gradient(125deg,#ea6b45 0%,#cb4038 100%)}
-.btn.blue{--edge:#173a86;background-color:#3162cb;background-image:linear-gradient(125deg,#4a80e0 0%,#2a53bd 100%)}
-.btn.amber{--edge:#a86a00;color:#31200a;background-color:#eba213;background-image:linear-gradient(125deg,#fbc23f 0%,#e8950b 100%)}
+.btn.rust{background-color:#d2543a;background-image:linear-gradient(125deg,#ea6b45 0%,#cb4038 100%)}
+.btn.amber{color:#31200a;background-color:#eba213;background-image:linear-gradient(125deg,#fbc23f 0%,#e8950b 100%)}
 .btn.ghost{
-  --edge:#b9cbd4;
   color:var(--ink);
   background-color:#e3ecf1;
   background-image:none;
@@ -179,6 +171,7 @@ textarea:focus{outline:none;border-color:var(--teal);background:#fff}
   display:grid;place-items:center;
   background-color:var(--g-bg);color:var(--g-ink);
   transition:transform .12s ease,background-color .15s ease,color .15s ease;
+  will-change:transform;
 }
 .tab svg{width:1.25rem;height:1.25rem}
 .tab:hover{transform:scale(1.06)}
@@ -193,7 +186,7 @@ textarea:focus{outline:none;border-color:var(--teal);background:#fff}
 .stat{
   display:inline-flex;align-items:center;gap:.4rem;
   padding:.38rem .72rem;border-radius:12px;
-  font-weight:800;font-size:1rem;font-variant-numeric:tabular-nums;
+  font-family:var(--display);font-weight:800;font-size:1rem;font-variant-numeric:tabular-nums;
   background-color:#eef3f6;color:var(--ink);
   white-space:nowrap;
 }
@@ -224,7 +217,6 @@ body.no-time .stat.time,body.no-time .win-time{display:none}
 
 .tool-top .btn.icon{flex:0 0 auto}
 .btn.icon.soft{color:var(--ink);background-color:#eaf1f4;background-image:none}
-.btn.icon.gear{--edge:#0b5a5e}
 .btn.icon.gear svg{transition:transform .35s ease}
 .btn.icon.gear:hover svg{transform:rotate(60deg)}
 .btn.icon.soft.muted{color:#9aaeb8}
@@ -250,10 +242,10 @@ body.no-time .stat.time,body.no-time .win-time{display:none}
 .group h3 .gi svg{width:1.15rem;height:1.15rem}
 .group h3 small{font-family:var(--ui);font-weight:500;font-size:.88rem;color:var(--ink-soft);flex-basis:100%;margin-top:-.35rem;padding-left:2.75rem}
 
-.g-cover {--g-bg:#dff1ef;--g-ink:var(--teal-dk);--g-deep:#05292b;--g-edge:#b5dcd8}
-.g-reveal{--g-bg:#fcefd6;--g-ink:#7a4d00;--g-deep:#4a2e00;--g-edge:#efd39b}
-.g-rules {--g-bg:#e3eafb;--g-ink:var(--blue-dk);--g-deep:#0d2457;--g-edge:#c2d0f2}
-.g-view  {--g-bg:#f8e3dd;--g-ink:var(--rust-dk);--g-deep:#5a1a0d;--g-edge:#ecc5ba}
+.g-cover {--g-bg:#dff1ef;--g-ink:var(--teal-dk)}
+.g-reveal{--g-bg:#fcefd6;--g-ink:#7a4d00}
+.g-rules {--g-bg:#e3eafb;--g-ink:var(--blue-dk)}
+.g-view  {--g-bg:#f8e3dd;--g-ink:var(--rust-dk)}
 
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .row + .row{margin-top:.75rem}
@@ -261,6 +253,7 @@ body.no-time .stat.time,body.no-time .win-time{display:none}
 .row-label{font-weight:700;font-size:.95rem;color:var(--g-ink);min-width:5.2rem}
 .act-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem}
 .act-grid .btn.act{justify-content:flex-start}
+.group .btn.ghost{background-color:#fff}
 
 .seg{display:inline-flex;background-color:rgba(255,255,255,.75);border-radius:11px;padding:.25rem;gap:.2rem}
 .seg button{
@@ -275,7 +268,7 @@ body.no-time .stat.time,body.no-time .win-time{display:none}
 .font-val{font-weight:800;font-variant-numeric:tabular-nums;color:var(--g-ink);min-width:3.2rem;text-align:center}
 
 .numin{
-  width:4.6rem;font-family:var(--ui);font-weight:800;font-size:1.05rem;
+  width:4.6rem;font-family:var(--ui);font-weight:700;font-size:1.05rem;
   text-align:center;padding:.5rem;border-radius:10px;
   border:2px solid #a9c2cb;background-color:#fff;color:var(--ink);
 }
@@ -358,7 +351,7 @@ body.no-time .stat.time,body.no-time .win-time{display:none}
 .line.blank{height:.8rem;margin:0}
 .speaker{
   flex:0 0 auto;position:relative;
-  font-family:var(--ui);font-weight:800;
+  font-family:var(--ui);font-weight:700;
   font-size:.62em;letter-spacing:.01em;
   padding:.25em .7em;border-radius:9px;
   margin-top:.35em;white-space:nowrap;
@@ -393,7 +386,6 @@ body.no-time .stat.time,body.no-time .win-time{display:none}
   background-color:transparent;
   transition:background-color .2s ease;
 }
-body.show-marked .w.marked:not(.covered)::after{background-color:var(--marked-line)}
 
 /* jedna zasłona na całe słowo, odsuwana od lewej przez clip-path */
 .cover{
@@ -407,7 +399,6 @@ body.show-marked .w.marked:not(.covered)::after{background-color:var(--marked-li
 .w.covered{cursor:grab;touch-action:none}
 .w.covered:active{cursor:grabbing}
 .w.covered .cover{opacity:1;transform:none;pointer-events:auto}
-.w.covered.was-marked .cover{background-color:var(--cover-marked)}
 .w.covered.done .cover{opacity:0;pointer-events:none;transform:translateY(-115%)}
 .w.dragging .cover{transition:none}
 .w.quiet .cover{transition:none}
@@ -474,11 +465,7 @@ body.show-marked .w.marked:not(.covered)::after{background-color:var(--marked-li
 .win.open .stars svg:nth-child(2){animation-delay:.18s}
 .win.open .stars svg:nth-child(3){animation-delay:.36s}
 @keyframes starIn{to{transform:scale(1)}}
-.win h2{font-family:var(--display);font-weight:900;font-size:1.9rem;line-height:1.15}
-.win h2 .grad{
-  background:linear-gradient(105deg,var(--teal) 0%,var(--green) 50%,var(--amber) 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-}
+.win h2{font-family:var(--display);font-weight:900;font-size:1.9rem;line-height:1.15;color:var(--teal-dk)}
 .win-sub{color:var(--ink-soft);margin-top:.3rem}
 .win-grid{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:.6rem;margin:1.3rem 0 1.1rem}
 .win-grid div{background-color:#eef3f6;border-radius:14px;padding:.65rem .4rem}
@@ -502,6 +489,12 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
 }
 .toast.show{opacity:1;transform:translateX(-50%) scale(1)}
 
+/* mniej ruchu dla osób, które ustawiły to w systemie */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+}
+
 @media (max-width:760px){
   :root{--stage-size:1.5rem;--gap-out:2.4rem}
   .card,.stage{padding:1.3rem}
@@ -512,28 +505,33 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
 }
 </style>
 </head>
-<body class="show-marked">
+<body>
 
 <div class="wrap">
 
   <header>
-    <h1>Cover &amp; <span class="grad">Recall</span></h1>
-    <p class="lede">Wklej dowolny tekst, zakryj słowa i odtwarzaj go z pamięci. Im mniej podglądasz, tym lepszy wynik.</p>
+    <h1>Cover &amp; Recall</h1>
+    <p class="lede">Wklej dowolny tekst, zakryj słowa i odtwarzaj go z pamięci. Im mniej podglądasz, tym lepszy wynik.</p>
   </header>
 
   <section>
     <div class="card">
       <div class="card-head">
         <h2>Twój tekst</h2>
-        <p>Format <strong>Imię: kwestia</strong> zamienia się w oznaczone role, ale zwykły akapit też zadziała.</p>
-        <button class="btn ghost icon flip" id="toggleEditor" data-tip="Zwiń edytor" aria-label="Zwiń edytor" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
+        <p>Format <strong>Imię: kwestia</strong> zamienia się w oznaczone role, ale zwykły akapit też zadziała.</p>
+        <button class="btn ghost icon flip" id="toggleEditor" data-tip="Zwiń edytor" aria-label="Zwiń edytor" aria-expanded="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
       </div>
       <div class="editor-body">
         <textarea id="input" spellcheck="false"></textarea>
-        <p class="brace-tip">Chcesz zakryć konkretne słowa? Owiń je w klamry: <code>{would you mind}</code>. Klamry nie pojawią się w tekście, a słowa zakryjesz przyciskiem „Zakryj słowa w {klamrach}”. Tekst wczytuje się sam, a postęp zapisuje się automatycznie.</p>
+        <p class="brace-tip">Słowa w klamrach, np. <code>{would you mind}</code>, są zakryte. Gdy zakrywasz albo odsłaniasz słowa w narzędziu, klamry w tym polu zmieniają się same, więc tekst stąd możesz skopiować razem z zasłonami. Postęp zapisuje się automatycznie.</p>
         <div class="editor-actions">
           <button class="btn ghost" id="sample">Wstaw przykładowy tekst</button>
           <button class="btn ghost" id="clearText">Wyczyść</button>
+          <span class="io">
+            <button class="btn ghost act" id="exportJson" title="Tekst, zasłony, postęp i oceny słów w jednym pliku"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Zapisz postęp (.json)</button>
+            <button class="btn ghost act" id="importBtn" title="Wczytaj zapisany postęp (.json) albo tekst (.txt)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>Wczytaj plik</button>
+            <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" hidden>
+          </span>
         </div>
       </div>
     </div>
@@ -543,24 +541,24 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
     <div class="toolbar" id="toolbar">
       <div class="tool-top">
         <div class="tabs" id="tabs" role="tablist" aria-label="Kategorie ustawień">
-          <button class="tab g-cover on" data-tab="cover" role="tab" data-tip="Zakrywanie" aria-label="Zakrywanie"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="7" width="18" height="10" rx="3"/></svg></button>
-          <button class="tab g-reveal" data-tab="reveal" role="tab" data-tip="Odsłanianie i powtórka" aria-label="Odsłanianie i powtórka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-          <button class="tab g-rules" data-tab="rules" role="tab" data-tip="Zasady losowania" aria-label="Zasady losowania"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg></button>
-          <button class="tab g-view" data-tab="view" role="tab" data-tip="Sterowanie i widok" aria-label="Sterowanie i widok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></svg></button>
+          <button class="tab g-cover on" data-tab="cover" role="tab" data-tip="Zakrywanie" aria-label="Zakrywanie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="7" width="18" height="10" rx="3"/></svg></button>
+          <button class="tab g-reveal" data-tab="reveal" role="tab" data-tip="Odsłanianie i powtórka" aria-label="Odsłanianie i powtórka"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="tab g-rules" data-tab="rules" role="tab" data-tip="Zasady losowania" aria-label="Zasady losowania"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg></button>
+          <button class="tab g-view" data-tab="view" role="tab" data-tip="Sterowanie i widok" aria-label="Sterowanie i widok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></svg></button>
         </div>
 
         <div class="hud">
-          <span class="stat streak off" id="streakStat" title="Seria: słowa znane z rzędu. Przerywa ją podpowiedź (Spacja, dwuklik) i oznaczenie błędu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2-1.4 5-3 6.8C7.4 10.6 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1-4-2.2-5.4-.2 1.6-1 2.8-2.3 3.2.6-3.6-.4-7.6-1.5-10.8z"/></svg><span id="streakVal">0</span></span>
-          <span class="stat ok" id="okStat" title="Znane: odsłonięte bez naciskania „Nie wiem”"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg><span id="okVal">0</span></span>
-          <span class="stat hint" id="hintStat" title="Z podpowiedzią: odsłonięte Spacją, dwuklikiem albo przyciskiem „Nie wiem”"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="hintVal">0</span></span>
-          <span class="stat bad" id="badStat" title="Błędy: kliknij odsłonięte słowo, żeby zmienić jego ocenę"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="badVal">0</span></span>
-          <span class="stat time" title="Czas rundy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span id="timeVal">0:00</span></span>
+          <span class="stat streak off" id="streakStat" title="Seria: słowa znane z rzędu. Przerywa ją podpowiedź (Spacja, dwuklik) i oznaczenie błędu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.2-1.4 5-3 6.8C7.4 10.6 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1-4-2.2-5.4-.2 1.6-1 2.8-2.3 3.2.6-3.6-.4-7.6-1.5-10.8z"/></svg><span id="streakVal">0</span></span>
+          <span class="stat ok" id="okStat" title="Znane: odsłonięte bez naciskania „Nie wiem”"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg><span id="okVal">0</span></span>
+          <span class="stat hint" id="hintStat" title="Z podpowiedzią: odsłonięte Spacją, dwuklikiem albo przyciskiem „Nie wiem”"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="hintVal">0</span></span>
+          <span class="stat bad" id="badStat" title="Błędy: kliknij odsłonięte słowo, żeby zmienić jego ocenę"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span id="badVal">0</span></span>
+          <span class="stat time" title="Czas rundy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span id="timeVal">0:00</span></span>
           <span class="prog"><span class="bar"><span id="barFill"></span></span><span class="count-pill" id="count">0 / 0</span></span>
-          <button class="btn icon amber" id="trophyBtn" data-tip="Wynik rundy" aria-label="Pokaż wynik rundy" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg></button>
+          <button class="btn icon amber" id="trophyBtn" data-tip="Wynik rundy" aria-label="Pokaż wynik rundy" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg></button>
           <span class="divider"></span>
-          <button class="btn icon soft" id="soundBtn" data-tip="Dźwięk" aria-label="Włącz lub wyłącz dźwięk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="m16 9 6 6" style="display:none"/><path class="mute" d="m22 9-6 6" style="display:none"/></svg></button>
-          <button class="btn icon gear" id="allOpts" data-tip="Wszystkie opcje" aria-label="Pokaż wszystkie opcje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-          <button class="btn icon soft flip" id="toolToggle" data-tip="Zwiń panel" aria-label="Zwiń panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
+          <button class="btn icon soft" id="soundBtn" data-tip="Dźwięk" aria-label="Włącz lub wyłącz dźwięk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="m16 9 6 6" style="display:none"/><path class="mute" d="m22 9-6 6" style="display:none"/></svg></button>
+          <button class="btn icon gear" id="allOpts" data-tip="Wszystkie opcje" aria-label="Pokaż wszystkie opcje"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="btn icon soft flip" id="toolToggle" data-tip="Zwiń panel" aria-label="Zwiń panel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
         </div>
       </div>
 
@@ -568,7 +566,7 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
 
         <!-- 1. ZAKRYWANIE -->
         <div class="group g-cover active" data-group="cover">
-          <h3><span class="gi"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="7" width="18" height="10" rx="3"/></svg></span>Zakrywanie</h3>
+          <h3><span class="gi"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="7" width="18" height="10" rx="3"/></svg></span>Zakrywanie</h3>
           <div class="row">
             <span class="row-label">Losowo</span>
             <div class="seg" id="intensity">
@@ -576,40 +574,40 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
               <button data-r="0.25" class="on">Średnio</button>
               <button data-r="0.45">Dużo</button>
             </div>
-            <button class="btn act" id="coverRandom" data-tip="Zakryj losowo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span class="lbl">Zakryj losowo</span></button>
+            <button class="btn act" id="coverRandom" data-tip="Zakryj losowo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span class="lbl">Zakryj losowo</span></button>
           </div>
           <div class="row">
             <span class="row-label">Dokładnie</span>
             <input type="number" min="1" max="999" id="coverN" class="numin" placeholder="ile?" title="Ile słów zakryć" aria-label="Liczba słów do zakrycia">
-            <button class="btn act" id="coverNGo" data-tip="Zakryj tyle słów"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg><span class="lbl">Zakryj tyle słów</span></button>
+            <button class="btn act" id="coverNGo" data-tip="Zakryj tyle słów"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg><span class="lbl">Zakryj tyle słów</span></button>
           </div>
           <label class="opt" style="margin-top:.6rem"><input type="checkbox" id="firstLetter" data-opt><span class="t">Pierwsza litera widoczna</span><span class="d">Ułatwienie: zasłona zaczyna się od drugiej litery.</span></label>
           <div class="row split">
-            <button class="btn amber act" id="coverMarked" data-tip="Zakryj słowa w {klamrach}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg><span class="lbl">Zakryj słowa w {klamrach}</span></button>
-            <button class="btn ghost act" id="coverAll" data-tip="Zakryj wszystko"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="9" height="6" rx="2"/><rect x="13" y="5" width="9" height="6" rx="2"/><rect x="2" y="13" width="9" height="6" rx="2"/><rect x="13" y="13" width="9" height="6" rx="2"/></svg><span class="lbl">Zakryj wszystko</span></button>
+            <button class="btn ghost act" id="coverAll" data-tip="Zakryj wszystko"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="9" height="6" rx="2"/><rect x="13" y="5" width="9" height="6" rx="2"/><rect x="2" y="13" width="9" height="6" rx="2"/><rect x="13" y="13" width="9" height="6" rx="2"/></svg><span class="lbl">Zakryj wszystko</span></button>
           </div>
         </div>
 
         <!-- 2. ODSŁANIANIE -->
         <div class="group g-reveal" data-group="reveal">
-          <h3><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Odsłanianie i powtórka</h3>
+          <h3><span class="gi"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Odsłanianie i powtórka</h3>
           <div class="act-grid">
-            <button class="btn amber act" id="hintBtn" data-tip="Nie wiem: pokaż całe słowo (Spacja, dwuklik)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="lbl">Nie wiem, pokaż słowo (Spacja)</span></button>
-            <button class="btn ghost act" id="next" data-tip="Odsłoń następne słowo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0-7 7v3"/></svg><span class="lbl">Odsłoń następne</span></button>
-            <button class="btn ghost act" id="undo" data-tip="Cofnij ostatnie słowo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 7 7v3"/></svg><span class="lbl">Cofnij ostatnie</span></button>
-            <button class="btn act" id="recover" data-tip="Nowa runda z tymi samymi zasłonami"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Zakryj od nowa</span></button>
-            <button class="btn rust act" id="revealAll" data-tip="Poddaję się: pokaż wszystko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Pokaż wszystko</span></button>
+            <button class="btn amber act" id="hintBtn" data-tip="Nie wiem: pokaż całe słowo (Spacja, dwuklik)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="lbl">Nie wiem, pokaż słowo (Spacja)</span></button>
+            <button class="btn ghost act" id="next" data-tip="Odsłoń następne słowo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0-7 7v3"/></svg><span class="lbl">Odsłoń następne</span></button>
+            <button class="btn ghost act" id="undo" data-tip="Cofnij ostatnie słowo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 7 7v3"/></svg><span class="lbl">Cofnij ostatnie</span></button>
+            <button class="btn rust act" id="hardBtn" data-tip="Powtórz trudne: tylko słowa z podpowiedzią i błędami"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span class="lbl">Powtórz trudne</span></button>
+            <button class="btn act" id="recover" data-tip="Nowa runda z tymi samymi zasłonami"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Zakryj od nowa</span></button>
+            <button class="btn rust act" id="revealAll" data-tip="Poddaję się: pokaż wszystko"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Pokaż wszystko</span></button>
           </div>
           <div class="row split" style="border-top-color:rgba(122,77,0,.3)">
-            <button class="btn ghost act" id="uncoverAll" data-tip="Usuń zasłony, wróć do czystego tekstu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="lbl">Usuń zasłony, wróć do czystego tekstu</span></button>
+            <button class="btn ghost act" id="uncoverAll" data-tip="Usuń zasłony, wróć do czystego tekstu"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="lbl">Usuń zasłony, wróć do czystego tekstu</span></button>
           </div>
         </div>
 
         <!-- 3. ZASADY LOSOWANIA -->
         <div class="group g-rules" data-group="rules">
-          <h3><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg></span>Zasady losowania<small>dotyczą „Zakryj losowo” i „Zakryj tyle słów”</small></h3>
+          <h3><span class="gi"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg></span>Zasady losowania<small>dotyczą „Zakryj losowo” i „Zakryj tyle słów”</small></h3>
           <label class="opt"><input type="checkbox" id="skipOne" data-opt checked><span class="t">Pomijaj słowa jednoliterowe</span><span class="d">„I”, „a”, „w”, „z” zostają widoczne.</span></label>
-          <label class="opt"><input type="checkbox" id="perPara" data-opt checked><span class="t">Coś zakryte w każdym akapicie</span><span class="d">Każda linia tekstu dostaje co najmniej jedno zakryte słowo.</span></label>
+          <label class="opt"><input type="checkbox" id="perPara" data-opt checked><span class="t">Coś zakryte w każdym akapicie</span><span class="d">Każda linia tekstu dostaje co najmniej jedno zakryte słowo.</span></label>
           <div class="row" style="margin-top:.6rem">
             <span class="row-label" style="min-width:0">Najwięcej zakrytych słów obok siebie:</span>
             <div class="seg" id="maxRun">
@@ -622,16 +620,15 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
 
         <!-- 4. STEROWANIE I WIDOK -->
         <div class="group g-view" data-group="view">
-          <h3><span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></svg></span>Sterowanie i widok</h3>
-          <label class="opt"><input type="checkbox" id="arrowKeys" data-opt checked><span class="t">Odsłanianie strzałkami ← →</span><span class="d">Strzałka w prawo odsłania literę, w lewo ją zakrywa.</span></label>
-          <label class="opt"><input type="checkbox" id="showMarked" data-opt checked><span class="t">Podkreślaj słowa w {klamrach}</span><span class="d">Niebieska linia pod słowami, które jeszcze nie są zakryte.</span></label>
-          <label class="opt"><input type="checkbox" id="showTime" data-opt checked><span class="t">Pokazuj czas rundy</span><span class="d">Stoper w pasku i na karcie wyniku.</span></label>
+          <h3><span class="gi"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></svg></span>Sterowanie i widok</h3>
+          <label class="opt"><input type="checkbox" id="arrowKeys" data-opt checked><span class="t">Odsłanianie strzałkami ← →</span><span class="d">Strzałka w prawo odsłania literę, w lewo ją zakrywa.</span></label>
+          <label class="opt"><input type="checkbox" id="showTime" data-opt checked><span class="t">Pokazuj czas rundy</span><span class="d">Stoper w pasku i na karcie wyniku.</span></label>
           <input type="checkbox" id="soundOn" data-opt checked hidden>
           <div class="row" style="margin-top:.6rem">
             <span class="row-label">Rozmiar tekstu</span>
             <div class="seg">
-              <button id="fontDown" aria-label="Mniejszy tekst">A −</button>
-              <button id="fontUp" aria-label="Większy tekst">A +</button>
+              <button id="fontDown" aria-label="Mniejszy tekst">A −</button>
+              <button id="fontUp" aria-label="Większy tekst">A +</button>
             </div>
             <span class="font-val" id="fontVal">100%</span>
           </div>
@@ -643,7 +640,7 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
     <div class="stage" id="stage"></div>
 
     <div class="hintbar">
-      <b>Klik</b> odsłania literę <span class="sep">·</span> <b>przeciągnięcie</b> kolejne <span class="sep">·</span> <b>prawy przycisk</b> zakrywa (także przeciągnięty po słowach) <span class="sep">·</span> <b>← →</b> litera po literze<br>Podglądanie liter jest w porządku. <b>Dwuklik</b> albo <b>Spacja</b> odsłania całe słowo jako <b>podpowiedź</b>. <b>Klik w odsłonięte słowo</b> zmienia ocenę: znane → podpowiedź → błąd.
+      <b>Klik</b> odsłania literę <span class="sep">·</span> <b>przeciągnięcie</b> kolejne <span class="sep">·</span> <b>prawy przycisk</b> zakrywa słowo, a na zasłonie ją zdejmuje (działa też przeciągnięty) <span class="sep">·</span> <b>← →</b> litera po literze<br>Podglądanie liter jest w porządku. <b>Dwuklik</b> albo <b>Spacja</b> odsłania całe słowo jako <b>podpowiedź</b>. <b>Klik w odsłonięte słowo</b> zmienia ocenę: znane → podpowiedź → błąd.
     </div>
   </section>
 
@@ -662,28 +659,29 @@ body.no-time .win-grid{grid-template-columns:1fr 1.5fr}
 <div class="float-panel" id="floatPanel" role="dialog" aria-label="Wszystkie opcje">
   <div class="float-head">
     <span class="tool-title">Wszystkie opcje</span>
-    <button class="btn icon soft" id="floatClose" data-tip="Zamknij" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <button class="btn icon soft" id="floatClose" data-tip="Zamknij" aria-label="Zamknij"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
   </div>
   <div id="floatBody"></div>
 </div>
 
 <div class="win" id="win" role="dialog" aria-label="Wynik rundy">
   <div class="stars" id="stars">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>
   </div>
-  <h2 id="winTitle"><span class="grad">Runda ukończona!</span></h2>
+  <h2 id="winTitle">Runda ukończona!</h2>
   <p class="win-sub" id="winSub"></p>
   <div class="win-grid">
     <div><b id="wAcc">0%</b><span>trafność</span></div>
     <div><b id="wSplit">0 · 0 · 0</b><span>znane · podp. · błędy</span></div>
     <div class="win-time"><b id="wTime">0:00</b><span>czas</span></div>
   </div>
-  <p class="win-note">Coś oceniłeś za wysoko? Zamknij kartę i kliknij słowo w tekście: znane → podpowiedź → błąd. Wynik przeliczy się sam.</p>
+  <p class="win-note">Coś oceniłeś za wysoko? Zamknij kartę i kliknij słowo w tekście: znane → podpowiedź → błąd. Wynik przeliczy się sam.</p>
   <div class="win-acts">
-    <button class="btn act" id="winAgain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Jeszcze raz</button>
-    <button class="btn amber act" id="winNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Nowe losowanie</button>
+    <button class="btn rust act" id="winHard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>Powtórz trudne</button>
+    <button class="btn act" id="winAgain"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Jeszcze raz</button>
+    <button class="btn amber act" id="winNew"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Nowe losowanie</button>
     <button class="btn ghost act" id="winClose">Zamknij</button>
   </div>
 </div>
@@ -1114,7 +1112,6 @@ function coverWord(w, delay = 0){
   const cover = coverOf(w);
   w.classList.add('covered');
   w.classList.remove('done','quiet','perfect','hinted','pop','wrong');
-  if(w.classList.contains('marked')) w.classList.add('was-marked');
   w.dataset.p = 0;
   clearMarks(w);
   const first = firstStop(w);
@@ -1130,7 +1127,7 @@ function coverWord(w, delay = 0){
 }
 
 function uncoverWord(w){
-  w.classList.remove('covered','done','was-marked','quiet','cursor','perfect','hinted','pop','wrong');
+  w.classList.remove('covered','done','quiet','cursor','perfect','hinted','pop','wrong');
   w.dataset.p = 0;
   clearMarks(w);
   coverOf(w).style.clipPath = '';
@@ -1258,16 +1255,6 @@ $('coverN').addEventListener('keydown', e => {
 });
 $('coverNGo').addEventListener('click', coverExactCount);
 
-$('coverMarked').addEventListener('click', () => {
-  const list = [...stage.querySelectorAll('.w.marked:not(.covered)')];
-  if(!list.length){ toast('Brak nowych słów w klamrach {…}'); return; }
-  newRoundIfFinished();
-  list.forEach((w,i) => coverWord(w, i*35));
-  play('cover');
-  updateProgress();
-  toast('Zakryto ' + wordsLabel(list.length) + ' z klamer');
-});
-
 $('coverAll').addEventListener('click', () => {
   const list = [...stage.querySelectorAll('.w:not(.covered)')];
   if(!list.length) return;
@@ -1338,6 +1325,28 @@ function needsCover(w){
 }
 
 
+let paintMode = 'cover';
+
+/* słowo pod zasłoną, której jeszcze nie odsłonięto do końca */
+function isOpenCover(w){
+  return w.classList.contains('covered') && !w.classList.contains('done');
+}
+
+function paintWord(w){
+  if(paintMode === 'remove'){
+    if(!isOpenCover(w)) return;
+    uncoverWord(w);
+    undoStack = undoStack.filter(x => x !== w);
+    syncCleared();
+    play('undo');
+    updateProgress();
+  } else if(needsCover(w)){
+    coverWord(w);
+    play('cover');
+    updateProgress();
+  }
+}
+
 function wordUnderAny(x, y){
   const el = document.elementFromPoint(x, y);
   return el && el.closest ? el.closest('.w') : null;
@@ -1349,14 +1358,17 @@ function wordUnder(x, y){
 }
 
 stage.addEventListener('pointerdown', e => {
-  /* prawy przycisk: zakrywa słowo, a przeciągnięty zakrywa kolejne */
+  /* prawy przycisk: na odkrytym słowie zakrywa, na zasłoniętym zdejmuje zasłonę bez oceny;
+     przeciągnięty robi to samo z kolejnymi słowami */
   if(e.button === 2){
     const target = wordUnderAny(e.clientX, e.clientY);
     if(!target) return;
     e.preventDefault();
-    newRoundIfFinished();
+    /* pierwsze słowo decyduje, czy ten ruch zakrywa, czy zdejmuje zasłony */
+    paintMode = isOpenCover(target) ? 'remove' : 'cover';
+    if(paintMode === 'cover') newRoundIfFinished();
     painting = true;
-    if(needsCover(target)){ coverWord(target); play('cover'); updateProgress(); }
+    paintWord(target);
     try { stage.setPointerCapture(e.pointerId); } catch(_) {}
     return;
   }
@@ -1382,7 +1394,7 @@ stage.addEventListener('pointerdown', e => {
 stage.addEventListener('pointermove', e => {
   if(painting){
     const w = wordUnderAny(e.clientX, e.clientY);
-    if(w && needsCover(w)){ coverWord(w); play('cover'); updateProgress(); }
+    if(w) paintWord(w);
     return;
   }
   if(!dragging) return;
@@ -1557,6 +1569,7 @@ function updateProgress(){
   const pct = covered ? (done / covered) * 100 : 0;
   $('barFill').style.width = pct + '%';
   refreshHud(false);
+  syncEditor();
   scheduleSave();
 
   if(covered > 0 && done === covered){
@@ -1587,11 +1600,12 @@ function fillWin(){
 
   $('stars').querySelectorAll('svg').forEach((s, i) => s.classList.toggle('on', i < stars));
   const titles = ['', 'Runda ukończona!', 'Dobra robota!', 'Świetnie!'];
-  $('winTitle').innerHTML = '<span class="grad">' + titles[stars] + '</span>';
+  $('winTitle').textContent = titles[stars];
   $('winSub').textContent = 'Najdłuższa seria: ' + bestStreak;
   $('wAcc').textContent = t.acc + '%';
   $('wSplit').innerHTML = '<i class="c-ok">' + t.ok + '</i> · <i class="c-hint">' + t.hint + '</i> · <i class="c-bad">' + t.bad + '</i>';
   $('wTime').textContent = fmtTime(roundStart ? roundEnd - roundStart : 0);
+  $('winHard').style.display = hardWords().length ? '' : 'none';
 }
 
 function openWin(){
@@ -1607,6 +1621,26 @@ function closeWin(){
   if(!floatPanel.classList.contains('open')) $('scrim').classList.remove('open');
 }
 $('winClose').addEventListener('click', closeWin);
+
+/* Powtórz trudne: zasłony zostają tylko na słowach z podpowiedzią i z błędem, nowa runda */
+function hardWords(){
+  return [...stage.querySelectorAll('.w.covered.done')].filter(w => w.dataset.hinted || w.dataset.wrong);
+}
+function replayHard(){
+  const hard = hardWords();
+  if(!hard.length){ toast('Nie ma słów z podpowiedzią ani z błędem'); return; }
+  closeWin();
+  stage.querySelectorAll('.w.covered').forEach(w => { if(!hard.includes(w)) uncoverWord(w); });
+  hard.forEach((w, i) => coverWord(w, i * 25));
+  stage.querySelectorAll('.line.cleared').forEach(r => r.classList.remove('cleared'));
+  undoStack = [];
+  resetRound();
+  play('cover');
+  updateProgress();
+  toast('Do powtórki: ' + wordsLabel(hard.length));
+}
+$('winHard').addEventListener('click', replayHard);
+$('hardBtn').addEventListener('click', replayHard);
 $('trophyBtn').addEventListener('click', openWin);
 $('winAgain').addEventListener('click', () => { closeWin(); replay(); });
 $('winNew').addEventListener('click', () => {
@@ -1720,19 +1754,60 @@ input.addEventListener('input', () => {
   parseTimer = setTimeout(loadText, 350);
 });
 
-function loadText(){
-  const old = snapshot();
+function loadText(keep = true){
+  const old = keep ? snapshot() : [];
   doc = parseText(input.value);
   render();
   const words = [...stage.querySelectorAll('.w')];
   let j = 0;
   const mapped = words.map(w => {
+    if(!w.classList.contains('marked')) return null;     // bez klamer = odkryte
     for(let m = j; m < Math.min(old.length, j + 8); m++){
-      if(old[m].t === w.dataset.text){ j = m + 1; return old[m]; }
+      if(old[m].t === w.dataset.text){ j = m + 1; return old[m].c ? old[m] : null; }
     }
     return null;
   });
   applyStates(mapped);
+  /* słowa w klamrach, które dopiero co się pojawiły, dostają świeżą zasłonę */
+  const fresh = words.filter(w => w.classList.contains('marked') && !w.classList.contains('covered'));
+  fresh.forEach((w, i) => coverWord(w, i * 20));
+  if(fresh.length) updateProgress();
+}
+
+/* tekst z klamrami wokół zakrytych słów; sąsiednie zakryte słowa trafiają do jednej pary */
+function bracedText(){
+  const words = [...stage.querySelectorAll('.w')];
+  let wi = 0;
+  return doc.map(line => {
+    if(line.blank) return '';
+    let out = line.speaker ? line.speaker + ': ' : '';
+    let open = false, gap = '';
+    line.tokens.forEach(tok => {
+      if(tok.word){
+        const cov = words[wi++].classList.contains('covered');
+        if(cov && !open){ out += gap + '{'; open = true; }
+        else if(!cov && open){ out += '}' + gap; open = false; }
+        else out += gap;
+        gap = '';
+        out += tok.text;
+      } else if(open && /^\s+$/.test(tok.text)){
+        gap = tok.text;
+      } else {
+        if(open){ out += '}'; open = false; }
+        out += gap + tok.text;
+        gap = '';
+      }
+    });
+    if(open) out += '}';
+    return out + gap;
+  }).join('\n');
+}
+
+/* pole tekstu nadąża za zasłonami, ale nie zmienia się pod palcami, gdy w nim piszesz */
+function syncEditor(){
+  if(document.activeElement === input || !doc.length) return;
+  const t = bracedText();
+  if(t !== input.value) input.value = t;
 }
 
 function snapshot(){
@@ -1754,8 +1829,7 @@ function applyStates(states){
     const w = words[i];
     if(!w || !s || !s.c) return;
     w.classList.add('covered');
-    if(w.classList.contains('marked')) w.classList.add('was-marked');
-    w.dataset.p = s.p || 0;
+      w.dataset.p = s.p || 0;
     if(s.d){
       w.classList.add('done');
       w.dataset.scored = '1';
@@ -1776,9 +1850,8 @@ function applyStates(states){
 
 $('sample').addEventListener('click', () => {
   input.value = SAMPLE;
-  doc = parseText(SAMPLE);
   resetRound();
-  render();
+  loadText(false);
 });
 
 $('clearText').addEventListener('click', () => {
@@ -1786,6 +1859,94 @@ $('clearText').addEventListener('click', () => {
   doc = [];
   resetRound();
   render();
+});
+
+/* ═══════════════════════════════════════════
+   EKSPORT / IMPORT
+   .json: pełny stan (tekst, zasłony, postęp, oceny) plus czytelny raport słów.
+   Wczytać można też zwykły .txt: działa jak wklejenie tekstu z klamrami.
+   ═══════════════════════════════════════════ */
+
+const EXPORT_APP = 'Cover & Recall';
+
+function stamp(){
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes());
+}
+
+function download(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function wordStatus(w){
+  if(!w.classList.contains('covered')) return null;
+  if(!w.classList.contains('done')) return Number(w.dataset.p || 0) > 0 ? 'częściowo odsłonięte' : 'zakryte';
+  if(w.dataset.given) return 'pokazane (Pokaż wszystko)';
+  if(w.dataset.wrong) return 'błąd';
+  if(w.dataset.hinted) return 'z podpowiedzią';
+  return 'znane';
+}
+
+$('exportJson').addEventListener('click', () => {
+  if(!stage.querySelector('.w')){ toast('Nie ma czego zapisać'); return; }
+  const t = tally();
+  const opts = {};
+  document.querySelectorAll('[data-opt]').forEach(i => { opts[i.id] = i.checked; });
+  const data = {
+    app: EXPORT_APP,
+    format: 1,
+    exported: new Date().toISOString(),
+    text: input.value,
+    summary: {
+      covered: t.total,
+      revealed: stage.querySelectorAll('.w.covered.done').length,
+      known: t.ok, hinted: t.hint, mistakes: t.bad,
+      /* trafność liczona z ocenionych słów, więc ma sens także w połowie rundy */
+      accuracy: (t.ok + t.hint + t.bad) ? Math.round((t.ok + t.hint / 2) / (t.ok + t.hint + t.bad) * 100) + '%' : null
+    },
+    report: [...stage.querySelectorAll('.w.covered')].map(w => ({ word: w.dataset.text, status: wordStatus(w) })),
+    font: fontSize,
+    options: Object.assign({ ratio, maxRun }, opts),
+    words: snapshot()
+  };
+  download('cover-recall-' + stamp() + '.json', JSON.stringify(data, null, 2), 'application/json');
+  toast('Zapisano postęp do pliku');
+});
+
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  let raw;
+  try { raw = await file.text(); } catch(_) { toast('Nie udało się odczytać pliku'); return; }
+
+  let data = null;
+  if(/\.json$/i.test(file.name) || /^\s*\{/.test(raw)){
+    try { data = JSON.parse(raw); } catch(_) { data = null; }
+    if(!data || data.app !== EXPORT_APP || typeof data.text !== 'string' || !Array.isArray(data.words)){
+      toast('To nie jest plik zapisany przez Cover & Recall');
+      return;
+    }
+  }
+
+  resetRound();
+  if(data){
+    input.value = data.text;
+    doc = parseText(input.value);
+    render();
+    setFont(Number(data.font) || 2);
+    applyStates(data.words);
+    toast('Wczytano postęp: ' + wordsLabel(stage.querySelectorAll('.w.covered').length) + ' pod zasłonami');
+  } else {
+    input.value = raw.replace(/\r/g, '');
+    loadText(false);
+    toast('Wczytano tekst');
+  }
 });
 
 $('toggleEditor').addEventListener('click', e => {
@@ -1808,9 +1969,6 @@ function segPick(segId, attr, onPick){
 segPick('intensity', 'r', v => { ratio = v; });
 segPick('maxRun', 'n', v => { maxRun = v; });
 
-$('showMarked').addEventListener('change', e => {
-  document.body.classList.toggle('show-marked', e.target.checked);
-});
 
 
 $('firstLetter').addEventListener('change', e => {
@@ -1877,7 +2035,6 @@ function loadOpts(){
     maxRun = o.maxRun;
     $('maxRun').querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === maxRun));
   }
-  document.body.classList.toggle('show-marked', $('showMarked').checked);
 }
 
 /* autozapis: tekst, zasłony, oceny słów i rozmiar czcionki, chwilę po każdej zmianie */
@@ -1898,8 +2055,7 @@ function restore(){
   try { state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch(_) {}
   if(!state){
     input.value = SAMPLE;
-    doc = parseText(SAMPLE);
-    render();
+    loadText(false);
     return;
   }
   input.value = state.text || '';
@@ -1909,20 +2065,29 @@ function restore(){
   applyStates(state.words);
 }
 
-/* po zmianie szerokości okna granice liter trzeba przeliczyć od nowa */
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    stage.querySelectorAll('.w').forEach(w => {
-      w._stops = null;
-      if(w.classList.contains('covered') && !w.classList.contains('done')){
-        const p = Number(w.dataset.p || 0);
-        if(p > 0) coverOf(w).style.clipPath = 'inset(0 0 0 ' + p + 'px round .3em)';
-      }
-    });
-  }, 200);
+  resizeTimer = setTimeout(remeasure, 200);
 });
+/* po zmianie szerokości okna albo po doczytaniu czcionki granice liter liczymy od nowa */
+function remeasure(){
+  stage.querySelectorAll('.w').forEach(w => {
+    const old = w._stops;
+    w._stops = null;
+    if(!w.classList.contains('covered') || w.classList.contains('done')) return;
+    let p = Number(w.dataset.p || 0);
+    if(p <= 0) return;
+    /* zachowaj liczbę odsłoniętych liter, nie piksele */
+    if(old){
+      const n = old.filter((x, i) => i > 0 && x <= p + 0.5).length;
+      p = letterStops(w)[n] || p;
+      w.dataset.p = p;
+    }
+    coverOf(w).style.clipPath = 'inset(0 0 0 ' + p + 'px round .3em)';
+  });
+}
+if(document.fonts) document.fonts.ready.then(remeasure);
 
 let toastTimer;
 function toast(msg){
