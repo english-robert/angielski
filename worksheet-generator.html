@@ -78,6 +78,8 @@ code { font-family: var(--mono); font-size: .88em; background: var(--soft); padd
 .status.is-bad { background: var(--bad-bg); color: var(--bad); }
 .status ul { margin: .2rem 0 0 1.1rem; }
 .status .warn { color: var(--warn); }
+.status .miss { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--warn); }
+.status .miss span { flex: 1 1 18rem; }
 
 details.cheat { background: var(--soft); border-radius: 10px; padding: .7rem 1rem; }
 details.cheat summary { cursor: pointer; font-weight: 600; }
@@ -184,11 +186,12 @@ details.cheat summary { cursor: pointer; font-weight: 600; }
         <textarea class="area data" id="data" spellcheck="false" placeholder="pl&#9;en&#9;tasks&#10;kot&#9;cat&#9;m&#10;pies&#9;dog&#9;m"></textarea>
       </div>
       <div class="btn-row">
-        <button class="btn" id="aiPrompt" type="button"></button>
         <button class="btn" id="exTsv" type="button">Przykład</button>
-        <button class="btn" id="loadFile" type="button">Wczytaj plik</button>
+        <button class="btn" id="loadFile" type="button" title="TSV albo gotowa karta HTML (z karty biorę dane i obrazki). Same pliki dla obecnych danych weźmiesz przyciskami, które pojawią się, gdy jakichś brakuje.">Wczytaj plik</button>
         <button class="btn" id="addText" type="button">Dodaj tekst</button>
         <input type="file" id="fileIn" accept=".tsv,.txt,.csv,.html,text/plain,text/tab-separated-values" hidden>
+        <input type="file" id="mediaIn" accept=".html,.htm" hidden>
+        <input type="file" id="dirIn" webkitdirectory hidden>
         <button class="btn btn-ghost push" id="clearData" type="button">Wyczyść dane</button>
       </div>
       <div class="status" id="status"></div>
@@ -204,13 +207,13 @@ ryba	fish	m	fishing | finish	linia 1\nlinia 2
 Idę.	I {go} to school.	g</pre>
             <ul>
               <li>Kolumny: <code>pl</code>, <code>en</code> (obowiązkowe), <code>tasks</code>, <code>distractors</code>, <code>note</code>, <code>level</code>.</li>
-              <li>Tagi: c (zdrapki), m, s, q, u, g, e, t, w, k (kategorie), h (tekst albo HTML), l (linki). Druga sekcja tego samego typu: <code>m2</code>. Kilka tagów: <code>m, q</code>.</li>
+              <li>Tagi: c (zdrapki), m, s, q, u, g, e, t, w, k (kategorie), p (podpisz obrazki), o (wybierz obrazek), h (tekst albo HTML), l (linki). Druga sekcja tego samego typu: <code>m2</code>. Kilka tagów: <code>m, q</code>.</li>
               <li>Puste <code>pl</code> to miejsce na obrazek, który wkleisz na karcie w trybie edycji. W zdrapkach i Matching puste może być też <code>en</code>.</li>
               <li>Notatki i tekst rozumieją Markdown: pogrubienie, listy, nagłówki, tabele, linki.</li>
               <li>Enter w notatce: <code>\n</code>. Notatka pokazuje się dopiero po rozwiązaniu, więc nie wpisuj w niej poleceń.</li>
               <li>Emoji na początku <code>pl</code> w zdrapce pokazuje się duże jak obrazek. Samo emoji też działa.</li>
               <li>W Matching i Categorize notatki są pod zadaniem jako zakładki. W Matching zakładka pojawia się po połączeniu pary, w Categorize po ułożeniu wszystkich słów.</li>
-              <li>Typy nie muszą być parą polski-angielski: quiz prawda/fałsz (<code>True | False</code>, dwie odpowiedzi to dwa duże przyciski) albo „znajdź niepasujące”, matching sytuacja i reakcja, gap fill ze słowotwórstwem. Pełna lista wariantów jest w instrukcji dla AI.</li>
+              <li>Typy nie muszą być parą polski-angielski: quiz prawda/fałsz (<code>True | False</code>, dwie odpowiedzi to dwa duże przyciski) albo „znajdź niepasujące”, matching sytuacja i reakcja, gap fill ze słowotwórstwem. Pełna lista wariantów jest w pliku „Instrukcja dla AI.md”.</li>
               <li>Dawny tag <code>f</code> (Flashcards) działa teraz jak <code>c</code> (zdrapki).</li>
             </ul>
           </div>
@@ -228,6 +231,9 @@ Idę.	I {go} to school.	g</pre>
               <li><code>#note</code>: tag i notatka do całego zadania, widoczna po ukończeniu sekcji. Odstępy to tabulator, ale tutaj wystarczy też zwykła spacja: <code>#note m Tekst</code>.</li>
               <li><code>#deco</code>: ilustracja SVG w nagłówku sekcji, cały kod w jednej linii.</li>
               <li><code>#media</code>: obrazek albo nagranie nad sekcją. Najłatwiej dodać je na karcie, w trybie edycji.</li>
+              <li><code>#frame c 1:1</code>: kształt obrazków w Zdrapkach, Podpisz obrazki i Wybierz obrazek: 4:3 (domyślny), 1:1, 16:9 albo dowolny.</li>
+              <li><code>#hide m</code>: trudniejszy Matching. W prawej kolumnie część słowa jest ukryta do czasu połączenia pary.</li>
+              <li>Obrazki dopasowują się po nazwie pliku. TSV zawiera tylko nazwy, same pliki są w karcie HTML albo w Twoim folderze.</li>
               <li><code>#order</code>: kolejność sekcji.</li>
             </ul>
             <h3 style="margin-top:.8rem">Zapisy w kolumnie en</h3>
@@ -757,7 +763,7 @@ button:disabled { cursor: default; }
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center; gap: .55rem;
   background: var(--white);
-  border: 1.5px dashed var(--dash);
+  border: 2px dashed var(--dash);
   border-radius: var(--r);
   color: var(--ink); font-weight: 600; font-size: 1rem;
   transition: background .15s;
@@ -897,6 +903,7 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 /* ---------- Quiz ---------- */
 .opts { display: grid; gap: .55rem; margin-top: .9rem; grid-template-columns: repeat(2, 1fr); }
 .opts[data-n="3"], .opts[data-n="5"], .opts[data-n="6"] { grid-template-columns: repeat(3, 1fr); }
+.pk-opts[data-n="4"] { grid-template-columns: repeat(4, 1fr); }
 .opt-wrap { display: flex; gap: .4rem; min-width: 0; }
 .opt {
   flex: 1; min-width: 0;
@@ -915,12 +922,19 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 }
 .opt-text { overflow-wrap: anywhere; }
 .opt.is-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; animation: pop .4s cubic-bezier(.34, 1.56, .64, 1); }
-.opt.is-ok .opt-letter { background: var(--ok); color: #fff; }
+:is(.opt, .pk-opt).is-ok .opt-letter { background: var(--ok); color: #fff; }
 .opt.is-wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
-.opt.is-wrong .opt-letter { background: var(--bad); color: #fff; }
-.opt.is-elim { opacity: .35; cursor: default; }
+:is(.opt, .pk-opt).is-wrong .opt-letter { background: var(--bad); color: #fff; }
+:is(.opt, .pk-opt).is-elim { opacity: .35; cursor: default; }
 .opt.is-elim .opt-text { text-decoration: line-through; }
-.item.is-done .opt:not(.is-ok):not(.is-wrong) { opacity: .45; cursor: default; }
+.item.is-done :is(.opt, .pk-opt):not(.is-ok):not(.is-wrong) { opacity: .45; cursor: default; }
+/* Wybierz obrazek: ramka lezy na obrazku, wiec nic nie skacze */
+.pk-opt { position: relative; padding: 0; border: 0; overflow: hidden; border-radius: var(--r); background: var(--tint); transition: opacity .2s; }
+.pk-opt::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--oc, transparent); pointer-events: none; transition: box-shadow .15s; }
+.pk-opt:hover:not(.is-ok):not(.is-wrong):not(.is-elim) { --oc: var(--accent); }
+.pk-opt.is-ok { --oc: var(--ok); animation: pop .4s cubic-bezier(.34, 1.56, .64, 1); }
+.pk-opt.is-wrong { --oc: var(--bad); }
+.pk-opt .opt-letter { position: absolute; top: .5rem; left: .5rem; z-index: 2; }
 .opts[data-n="2"] .opt { justify-content: center; padding: 1.05rem 1rem; text-align: center; font-size: 1.22rem; font-weight: 700; }
 .opts[data-n="2"] .opt-letter { display: none; }
 
@@ -929,14 +943,17 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
   min-height: 62px; margin-top: .9rem; padding: .65rem;
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   background: var(--white);
-  border: 1.5px dashed var(--dash);
+  border: 2px solid var(--line-2);
   border-radius: var(--r);
   transition: background .15s;
 }
-.item.is-done .un-answer { border-style: solid; border-color: var(--ok-line); }
+.item.is-done .un-answer { border-color: var(--ok-line); }
 .un-pool { min-height: 62px; padding: .65rem; border-radius: var(--r); background: rgba(255, 255, 255, .5); }
 .un-answer.is-over, .un-pool.is-over { background: var(--tint-2); }
 .un-empty { color: var(--dim); font-size: .95rem; width: 100%; text-align: center; }
+.mt-gap { letter-spacing: .3em; }
+.sec-instr:has(.mt-eye) { display: flex; align-items: center; gap: 1rem; }
+.mt-eye { margin-left: auto; flex-shrink: 0; }   /* widac, ile liter brakuje */
 .item > .btns { margin-top: .8rem; justify-content: flex-end; }
 
 /* ---------- Zdrapki ---------- */
@@ -1010,7 +1027,8 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .md-yt::before { content: '▶'; position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; color: #fff; font-size: 1.3rem; }
 .md-img { position: relative; width: fit-content; max-width: 100%; overflow: hidden; border-radius: var(--r); }
 .md-img img { display: block; max-width: 100%; max-height: 260px; }
-.md-img.is-crop img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.md-img:not(.is-crop):has(> img:is([src$=".svg" i], [src^="data:image/svg"])) { min-width: min(220px, 100%); }   /* SVG bez wymiarow nie znika */
+.md-img.is-crop img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }   /* rozmiar i miejsce: place() */
 .is-editing .md-img { cursor: move; touch-action: none; }
 .md-grip {
   position: absolute; right: 8px; bottom: 8px; z-index: 2; width: 34px; height: 34px;
@@ -1042,13 +1060,34 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .sc-answer > .media:has(.md-img) { --tr: 0; flex: 1 0 calc(100% + 2 * var(--px)); margin-bottom: .2rem; }
 :is(.mt-item, .sc-answer) > .media.is-only:has(.md-img) { margin-bottom: calc(-1 * var(--py)); border-radius: var(--tr); }
 .cat-box > .media.is-ans:has(.md-img) { margin: .7rem 0 0; border-radius: var(--r); }
-:is(.sc, .mt-item, .cat-box, .sc-answer) > .media .md-img { width: 100% !important; border-radius: 0; }
+:is(.sc, .mt-item, .cat-box, .sc-answer, .pic-tile) > .media .md-img { border-radius: 0; }
+:is(.sc, .mt-item, .cat-box, .sc-answer, .pic-tile, .is-tile > .slot:not(:last-child)) > .media .md-img { width: 100% !important; }
+.pic-tile > .media { margin: 0; gap: 0; }
+.pic-tile .md-empty { aspect-ratio: 4 / 3; min-height: 0; border-radius: 0; }
 .sc .note .md-img { width: 100% !important; }
 :is(.sc, .mt-item, .cat-box, .sc-answer) > .media .md-img:not(.is-crop) img, .sc .note .md-img:not(.is-crop) img,
 .is-tile > .slot:not(:last-child) .md-img:not(.is-crop) img { width: 100%; max-height: var(--mh); object-fit: cover; object-position: 50% 15%; }
 .is-tile > .slot:not(:last-child) > .media { max-width: 380px; }
-.is-tile > .slot:not(:last-child) .md-img { width: 100% !important; }
-.is-tile > .slot:not(:last-child) :is(.md-grip:not(.is-cut), .md:not(:has(.is-crop)) [title="Dopasuj"]) { display: none; }
+.is-tile > .slot:not(:last-child) .is-fit-btn { display: none; }
+/* Pasek obrazka: ustawienia w rzedach na cala szerokosc, Usun z prawej (w kafelku na samym dole). */
+.ed-media { flex-wrap: wrap; }
+.ed-media > .ed-btn:last-child { margin-left: auto; }
+.is-tile > .slot:not(:last-child) .ed-media > .ed-btn:last-child { order: 2; }
+.ed-seg { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem; }
+.ed-seg .ed-label { width: auto; padding: 0 .5rem; }
+.ed-shape, .ed-zoom { flex-basis: 100%; order: 1; }
+.ed-shape { display: none; }
+:is(.sec-cornell, .sec-label) .is-tile > .slot:not(:last-child) .ed-shape { display: flex; }
+/* Ksztalt obrazka na kafelku: z sekcji (--ar), wlasny (is-shaped) albo dowolny (is-loose albo sekcja dowolna).
+   Na kafelku uchwyt w rogu zmienia rozmiar obrazka w polu, a dowolny kadr ma jeszcze uchwyt wysokosci. */
+:is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) { aspect-ratio: var(--ar, 4 / 3) !important; }
+:is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+:is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) .md-grip.is-cut { display: none; }
+/* Na kafelku pole ma jasne tlo, widoczne tam, gdzie obrazek go nie zakrywa. Ikonka w polu bez stalego ksztaltu:
+   caly, z marginesem (w polu o stalym ksztalcie robi to cropEl). */
+:is(.sc, .mt-item, .cat-box, .sc-answer, .pic-tile, .is-tile > .slot:not(:last-child)) > .media .md-img, .pic-tile .md-empty { background: var(--tint-2); }
+:is(.sc, .mt-item, .cat-box, .sc-answer, .pic-tile, .is-tile > .slot:not(:last-child)) > .media .md-img.is-icon img { object-fit: contain !important; padding: 5%; }
+.ed-btn.is-on { background: rgba(255, 255, 255, .2); }
 /* Numer pary lezy na obrazku, a przyciski obok nie rosna razem z nim. */
 .mt-item.is-paired:has(.md-img) { padding-left: var(--px); }
 .mt-item.is-paired:has(.md-img)::before { top: .65rem; transform: none; z-index: 1; }
@@ -1101,9 +1140,9 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 :is(.sec-title, .title) .ed-field { font: inherit; letter-spacing: 0; line-height: 1.35; overflow: hidden; }
 .sec-title { display: flex; align-items: center; }
 /* Kreska pokazuje, gdzie zaczyna sie sekcja razem z tym, co nad nia lezy. */
-.is-editing .sec-top { margin: 2rem 0 1rem; padding-top: 1.4rem; border-top: 2px dashed var(--accent); }
+.is-editing .sec-top { display: grid; gap: .4rem; margin: 2rem 0 1rem; padding-top: 1.4rem; border-top: 2px dashed var(--accent); }
 .is-editing :is(.legend, .sec-foot, .review, .finale) { display: none; }
-.ed input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 24px; margin: 0 .5rem; background: none; cursor: pointer; }
+.ed input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 8rem; height: 24px; margin: 0 .5rem; background: none; cursor: pointer; }
 .ed input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: #4b5262; }
 .ed input[type=range]::-moz-range-track { height: 6px; border-radius: 6px; background: #4b5262; }
 .ed input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; }
@@ -1111,8 +1150,8 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 /* Sekcja z tekstem */
 .tx-title { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.3; color: var(--ink); margin-bottom: .5rem; }
 .tx-body { font-size: 1.12rem; line-height: 1.75; }
-.tx-frame { display: block; width: 100%; height: 120px; border: 0; }
-.tx-frame.is-page { height: 80vh; border-radius: var(--r); background: #fff; }
+.tx-frame { display: block; width: 100%; height: 120px; max-height: 85vh; border: 0; }
+.tx-frame.is-page { height: 85vh; border-radius: var(--r); background: #fff; }
 :is(.note-body, .tx-body) :is(ul, ol) { margin: .2rem 0; padding-left: 1.5rem; }
 :is(.note-body, .tx-body) h4 { margin: .3rem 0 .1rem; font-size: 1.12em; color: var(--ink); }
 :is(.note-body, .tx-body) td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
@@ -1190,6 +1229,21 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .cat-box.is-bad { box-shadow: inset 0 0 0 2px var(--bad); background: var(--bad-bg); animation: buzz .45s; }
 .cat-head { margin-bottom: .75rem; }
 .cat-name { font-family: var(--font-display); font-weight: 700; font-size: 1.22rem; color: var(--cc); }
+
+/* ---------- Podpisz obrazki: pod obrazkiem osobne miejsce na slowo ---------- */
+.lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 40%), 1fr)); gap: 1rem; }
+.lb-tile { display: grid; gap: .5rem; align-content: start; }
+.lb-pic { overflow: hidden; border-radius: var(--r-lg); background: var(--tint); }
+.lb-slot { min-height: 3.4rem; display: flex; align-items: center; justify-content: center; padding: .35rem; border: 2px dashed var(--dash); border-radius: var(--r); background: var(--white); }
+.style-color .lb-slot { border-color: var(--ink); }   /* na kolorowym tle sekcji jasna kreska znika */
+.lb-slot > .chip { max-width: 100%; }
+.lb-tile.is-armed { cursor: pointer; }
+.lb-tile.is-armed .lb-slot { border-color: var(--accent); }
+.lb-tile.is-armed:hover .lb-slot, .lb-tile.is-over .lb-slot { border-style: solid; border-color: var(--accent); background: var(--tint-2); }
+.lb-tile.is-bad .lb-slot { border-style: solid; border-color: var(--bad); }
+.cat-pool.is-over { box-shadow: inset 0 0 0 3px var(--accent); }
+.lb-foot { display: flex; justify-content: center; margin-top: 1.2rem; }
+.lb-foot .pill-btn { padding: .75rem 1.6rem; font-size: 1.08rem; }
 
 /* ---------- Materialy ---------- */
 .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .8rem; }
@@ -1462,7 +1516,7 @@ body.style-notebook {
     --ink: color-mix(in srgb, var(--c) 72%, #000);
     --tint: color-mix(in srgb, var(--c) 8%, #fff); --tint-2: color-mix(in srgb, var(--c) 16%, #fff);
     --line: color-mix(in srgb, var(--c) 18%, #fff); --line-2: color-mix(in srgb, var(--c) 26%, #fff);
-    --dash: color-mix(in srgb, var(--c) 60%, #fff); --cover: color-mix(in srgb, var(--c) 24%, #fff);
+    --dash: color-mix(in srgb, var(--c) 85%, #fff); --cover: color-mix(in srgb, var(--c) 24%, #fff);
     background: var(--c); box-shadow: none;
   }
   .style-color section.sec:nth-of-type(5n+1) { --c: var(--b1); }
@@ -1502,6 +1556,7 @@ body.style-notebook {
   .ed-row .ed-field { flex: 1 1 8rem; }
   .edit-tip, .edit-bar .ed-btn span { display: none; }
   .opts:not([data-n="2"]) { grid-template-columns: 1fr; }
+  .pk-opts:not([data-n="2"]) { grid-template-columns: repeat(2, 1fr); }
   .answer-row { flex-wrap: wrap; }
   .answer-row .field { flex-basis: 100%; }
   .answer-row .btns { margin-left: auto; }
@@ -1577,6 +1632,8 @@ body.style-notebook {
   .wr-prompts + .field-area + .print-copy:empty { display: block; min-height: 10rem; border: 1px solid #ccc; border-radius: 10px; }
   .cn-write, .item-foot > .cn-write { display: none; }
   .cn-write:has(.print-copy:not(:empty)) { display: block; }
+  .is-comment .print-copy:not(:empty) { margin-top: .4rem; padding: .5rem .8rem; border-radius: 8px; background: #fff1b8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .is-comment .print-copy:not(:empty)::before { content: 'Komentarz: '; font-weight: 700; }
   .review { break-before: page; }
   .review-body[hidden] { display: block !important; }
   .rv-after { display: block !important; }
@@ -1603,7 +1660,7 @@ body.style-notebook {
    i drobne narzedzia tekstowe oraz losujace. Parser danych jest w kreatorze.
    ===================================================================== */
 
-const WS_VERSION = '8.1';
+const WS_VERSION = '8.2';
 
 /* ---------- Rejestr typow zadan ----------
    Kolejnosc tablicy = domyslna kolejnosc sekcji na karcie.
@@ -1614,62 +1671,58 @@ const WS_VERSION = '8.1';
 const TYPES = [
   { key: 'matching', tag: 'm', name: 'Matching', emoji: '🔗', untagged: true, review: true, diff: true, counted: true,
     aliases: ['match', 'matching', 'łączenie', 'laczenie', 'dopasuj', 'dopasowanie', 'pary', 'połącz', 'polacz'],
-    desc: 'Łączenie w pary (najwyżej 5 na część)',
     instr: 'Kliknij słowo z lewej kolumny, a potem jego tłumaczenie z prawej.',
     doneMsg: 'Wszystkie pary połączone' },
+  { key: 'pick', tag: 'o', name: 'Wybierz obrazek', emoji: '🖼️', untagged: false, review: false, diff: true, counted: true,
+    aliases: ['pick', 'picture choice', 'image choice', 'wybierz obrazek', 'obrazki'],
+    instr: 'Kliknij obrazek, który pasuje do słowa albo nagrania.',
+    doneMsg: 'Wszystkie obrazki wybrane' },
+  { key: 'label', tag: 'p', name: 'Podpisz obrazki', emoji: '🏷️', untagged: false, review: false, diff: false, counted: true,
+    aliases: ['label', 'labels', 'podpisz', 'podpisz obrazki', 'podpisy'],
+    instr: 'Przeciągnij słowa na obrazki albo kliknij słowo, a potem obrazek. Na koniec kliknij „Sprawdź”.',
+    doneMsg: 'Wszystkie obrazki podpisane' },
   { key: 'scramble', tag: 's', name: 'Word Scramble', emoji: '🔤', untagged: true, review: true, diff: true, counted: true,
     aliases: ['scramble', 'word scramble', 'litery', 'rozsypanka liter'],
-    desc: 'Słowo z rozsypanych liter',
     instr: 'Ułóż słowo z rozsypanych liter: klikaj kafelki albo wpisz odpowiedź (Enter sprawdza).',
     doneMsg: 'Wszystkie słowa ułożone' },
   { key: 'quiz', tag: 'q', name: 'Quiz', emoji: '✅', untagged: true, review: true, diff: true, counted: true,
     aliases: ['quiz', 'test', 'abcd', 'wybór', 'wybor'],
-    desc: 'Wybór jednej odpowiedzi',
     instr: 'Wybierz poprawne tłumaczenie. Tylko jedna odpowiedź jest dobra.',
     doneMsg: 'Quiz ukończony' },
   { key: 'unscramble', tag: 'u', name: 'Sentence Unscramble', emoji: '📝', untagged: true, review: true, diff: true, counted: true,
     aliases: ['unscramble', 'sentence', 'sentence unscramble', 'ułóż zdanie', 'uloz zdanie', 'rozsypanka', 'szyk'],
-    desc: 'Zdanie z rozsypanych słów',
     instr: 'Odsłoń słowa i ułóż je w dobrej kolejności. Możesz klikać albo przeciągać.',
     doneMsg: 'Wszystkie zdania ułożone' },
   { key: 'cornell', tag: 'c', name: 'Zdrapki', emoji: '🪙', untagged: true, review: true, diff: true, counted: true,
     aliases: ['f', 'flashcard', 'flashcards', 'fiszki', 'fiszka', 'karty', 'cornell', 'zdrapki', 'zdrapka', 'scratch', 'scratch cards', 'scratch card', 'scratchcards', 'q&a', 'qa', 'pytania', 'pytania i odpowiedzi', 'questions'],
-    desc: 'Pytanie albo słowo, pod spodem odpowiedź do zdrapania',
     instr: 'Najpierw odpowiedz sam: w myślach albo na piśmie. Potem zdrap odpowiedź. Możesz zdrapać tylko kawałek jako podpowiedź.',
     doneMsg: 'Wszystkie zdrapki odkryte' },
   { key: 'gapfill', tag: 'g', name: 'Gap Fill', emoji: '🧩', untagged: true, review: true, diff: true, counted: true,
     aliases: ['gap', 'gapfill', 'gap fill', 'fill', 'luki', 'uzupełnij', 'uzupelnij'],
-    desc: 'Luki w zdaniu, w EN: I {go} to school',
     instr: 'Wpisz brakujące słowa (Enter sprawdza). Przycisk z listą zamienia lukę na wybór z kilku słów.',
     doneMsg: 'Wszystkie luki uzupełnione' },
   { key: 'error', tag: 'e', name: 'Correct the Mistake', emoji: '🔎', untagged: false, review: true, diff: true, counted: true,
     aliases: ['error', 'errors', 'mistake', 'correct', 'correct the mistake', 'błąd', 'blad', 'błędy', 'znajdź błąd', 'znajdz blad'],
-    desc: 'Znajdź błąd, w EN: She {don\'t/doesn\'t} like it',
     instr: 'W każdym zdaniu jest jeden błąd. Kliknij słowo, które jest błędne.',
     doneMsg: 'Wszystkie błędy znalezione' },
   { key: 'translate', tag: 't', name: 'Translate', emoji: '🌐', untagged: true, review: true, diff: true, counted: true,
     aliases: ['translate', 'translation', 'tłumaczenie', 'tlumaczenie', 'przetłumacz', 'przetlumacz'],
-    desc: 'Tłumaczenie całego zdania',
     instr: 'Przetłumacz na angielski i naciśnij Enter. Karta porówna Twoją odpowiedź z przykładową.',
     doneMsg: 'Wszystko przetłumaczone' },
   { key: 'writing', tag: 'w', name: 'Writing', emoji: '✍️', untagged: true, review: true, diff: true, counted: true,
     aliases: ['write', 'writing', 'wypracowanie', 'pisanie'],
-    desc: 'Własny tekst według polecenia',
     instr: 'Napisz odpowiedź według polecenia i kliknij „Gotowe”.',
     doneMsg: 'Wszystko zapisane' },
   { key: 'categorize', tag: 'k', name: 'Categorize', emoji: '🗂️', untagged: false, review: false, diff: false, counted: true,
     aliases: ['categorize', 'categorise', 'categories', 'category', 'sort', 'kategorie', 'kategoryzacja', 'sortowanie', 'grupy'],
-    desc: 'Rozdziel słowa do kategorii, w EN: apple, chair, idea',
     instr: 'Kliknij słowo, a potem kategorię, do której pasuje. Możesz też przeciągać.',
     doneMsg: 'Wszystko na swoim miejscu' },
   { key: 'text', tag: 'h', name: 'Tekst', emoji: '📖', untagged: false, review: false, diff: false, counted: false,
     aliases: ['text', 'html', 'czytanka', 'reading', 'wprowadzenie'],
-    desc: 'Zwykły tekst, czytanka albo własne zadanie w HTML',
     instr: '',
     doneMsg: '' },
   { key: 'links', tag: 'l', name: 'Materiały', emoji: '📎', untagged: false, review: false, diff: false, counted: false,
     aliases: ['link', 'links', 'linki', 'materiały', 'materialy', 'materials'],
-    desc: 'Odnośniki jako przyciski',
     instr: '',
     doneMsg: '' }
 ];
@@ -1687,9 +1740,9 @@ function keyNum(key) { const i = key.indexOf(':'); return i < 0 ? 1 : (parseInt(
 function keyTag(key) { const n = keyNum(key); return TYPE[keyBase(key)].tag + (n > 1 ? n : ''); }
 
 /* ---------- Media i dane karty ----------
-   Wpis w kolumnie media: "zrodlo" albo "zrodlo#szerokosc,proporcja,x,y,powiekszenie" (kadr obrazka).
+   Wpis w kolumnie media: "zrodlo" albo "zrodlo#szerokosc,proporcja,x,y,powiekszenie[,ksztalt]" (kadr obrazka).
    Zrodlo to adres https, nazwa pliku wbudowanego w karte (D.media) albo pliku lezacego obok karty. */
-function mediaName(entry) { return entry.replace(/#[\d.]+(,[\d.]+){4}$/, ''); }
+function mediaName(entry) { return entry.replace(/#[\d.]+(,[\d.]+){4,5}$/, ''); }
 /* W danych obrazek mozna dopisac w kazdej kolumnie jako ![zrodlo] (takze ![opis](adres), jak w Markdown).
    Karta trzyma je osobno: przy poleceniu w media, przy odpowiedzi w ans.media, w notatce w pics.media. */
 function takePics(s) {
@@ -1699,8 +1752,10 @@ function takePics(s) {
 }
 function withPics(s, box) { return [(s || '').trim()].concat(((box || {}).media || []).map(m => '![' + m + ']')).filter(Boolean).join(' '); }
 /* Zrodla uzyte w wierszu albo sekcji, takze wpisane w tekst. */
+const isPicSrc = s => /^https?:\/\/|\.(png|jpe?g|gif|webp|svg|avif)(#[\d.,]+)?$/i.test(s);
 function mediaNames(r) {
-  return [].concat.apply([], [r, r.ans, r.pics, takePics(r.note)[1], isHtml(r.en) ? null : takePics(r.en)[1]].map(b => (b && b.media) || [])).map(mediaName);
+  return [].concat.apply([], [r, r.ans, r.pics, takePics(r.note)[1], isHtml(r.en) ? null : takePics(r.en)[1], { media: (r.distractors || []).filter(isPicSrc) }]
+    .map(b => (b && b.media) || [])).map(mediaName);
 }
 function pickMedia(list, all) {
   const out = {};
@@ -1720,7 +1775,8 @@ function tsvLines(D, more) {
       level: r.level || '', media: (r.media || []).join(' | '), comment: '' }, more ? more(r, i) : null);
     return cols.map(c => cell(c in v ? v[c] : (r.extra || {})[c])).join('\t');
   }), '#title\t' + oneLine(D.title), D.subtitle ? '#subtitle\t' + oneLine(D.subtitle) : [],
-  ...D.sections.map(s => sectionLine(s.key, s.showEmoji ? '' : s.title, s.instr).concat((s.media || []).length ? '#media\t' + keyTag(s.key) + '\t' + s.media.join(' | ') : [])), D.exportMeta || []);
+  ...D.sections.map(s => sectionLine(s.key, s.showEmoji ? '' : s.title, s.instr).concat((s.media || []).length ? '#media\t' + keyTag(s.key) + '\t' + s.media.join(' | ') : [],
+    s.frame ? '#frame\t' + keyTag(s.key) + '\t' + s.frame : [], s.hide ? '#hide\t' + keyTag(s.key) : [])), D.exportMeta || []);
 }
 function enText(r) { return [r.en].concat(r.opts).join(' | '); }
 function oneLine(s) { return String(s || '').replace(/[\t\r\n]+/g, ' ').trim(); }
@@ -1743,6 +1799,8 @@ function rowFits(type, r) {
     case 'scramble': return !!pl && stripBraces(en).replace(/\s/g, '').length >= 2;
     case 'categorize': return !!pl && splitList(en).length >= 1;
     case 'cornell': case 'matching': return !!pl && !!(en || r.ans.media[0] || spot);
+    case 'label': return !!en && !!(r.media[0] || spot);
+    case 'pick': return !!(en || r.media[1]) && !!(r.media[0] || spot);
     default: return !!pl && !!en;
   }
 }
@@ -1822,6 +1880,18 @@ function shuffledDifferent(arr, rng) {
 }
 
 /* ---------- DOM ---------- */
+const FILE_MAX = 30e6;   // wieksze pliki nie sa wbudowywane, maja lezec obok karty
+/* Obrazki zmniejszamy do 1200 px, reszta plikow wchodzi bez zmian. */
+async function fileData(f) {
+  if (/^image\/(png|jpe?g|webp|bmp)$/.test(f.type)) {
+    const bmp = await createImageBitmap(f);
+    const s = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+    const c = h('canvas', { width: Math.round(bmp.width * s), height: Math.round(bmp.height * s) });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/webp', 0.86);
+  }
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+}
 function h(tag, props) {
   const e = document.createElement(tag);
   if (props) {
@@ -2372,7 +2442,7 @@ function sparkle() {
   const a = document.activeElement;
   let el = a && a !== document.body && a.closest && a.closest('section.sec') ? a : lastTarget;
   if (!el || !el.isConnected) return;
-  el = el.closest('.opt, .mt-item, .field, .gap, .chip, .key, .un-answer, .cat-box, .item') || el;
+  el = el.closest('.opt, .pk-opt, .lb-tile, .mt-item, .field, .gap, .chip, .key, .un-answer, .cat-box, .item') || el;
   const r = el.getBoundingClientRect();
   if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
   const box = h('div', { class: 'spark-box', 'aria-hidden': 'true', style: 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px' });
@@ -2697,12 +2767,12 @@ function noteTabs(u, entries) {
 }
 
 /* Rozwijane pole na wlasny tekst: odpowiedz w Zdrapkach, komentarz w innych zadaniach. */
-function writeBox(label, placeholder, value, onInput) {
+function writeBox(label, placeholder, value, onInput, cls) {
   const area = h('textarea', { class: 'field field-area', rows: '2', placeholder: placeholder });
   area.value = value || '';
   const copy = h('div', { class: 'print-copy', text: area.value });
   area.addEventListener('input', () => { copy.textContent = area.value; onInput(area.value); save(); });
-  const box = h('div', { class: 'cn-write' + (area.value ? ' is-writing' : '') },
+  const box = h('div', { class: 'cn-write' + (cls ? ' ' + cls : '') + (area.value ? ' is-writing' : '') },
     h('button', { type: 'button', class: 'link-btn', html: ICO.pen + '<span>' + label + '</span>',
       onclick: () => { if (box.classList.toggle('is-writing')) area.focus(); } }),
     area, copy);
@@ -2712,7 +2782,7 @@ function writeBox(label, placeholder, value, onInput) {
 function commentEl(u, gi) {
   ST.cm = ST.cm || {};
   const k = u.key + '|' + gi;
-  return writeBox('Komentarz', 'Pytanie albo uwaga, np. czego nie wiesz…', ST.cm[k], v => { ST.cm[k] = v; });
+  return writeBox('Komentarz', 'Pytanie albo uwaga, np. czego nie wiesz…', ST.cm[k], v => { ST.cm[k] = v; }, 'is-comment');
 }
 
 function answerBox(label, text) {
@@ -2846,10 +2916,42 @@ function sectionEl(u) {
   return [u.top, u.el];
 }
 
+const FRAMES = ['4:3', '1:1', '16:9', 'dowolny'];
+const FRAMED = ['cornell', 'label', 'pick'];   // sekcje z jednym ksztaltem obrazkow
+const sameShape = entry => entry.replace(/(#[\d.]+(?:,[\d.]+){4}),[\d.]+$/, '$1');   // bez wlasnego ksztaltu obrazka
+/* Ksztalt sekcji ustawia wszystkie obrazki naraz; potem kazdy (poza Wybierz obrazek) mozna zmienic osobno. */
+function framePicker(s, type) {
+  const now = s.frame || '4:3', units = UNITS.filter(x => x.sec === s);
+  return [h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Kształt', title: 'Kształt wszystkich obrazków w tej sekcji' }),
+    FRAMES.filter(f => type !== 'pick' || f !== 'dowolny').map(f =>
+      h('button', { type: 'button', class: 'ed-btn' + (f === now ? ' is-on' : ''), text: f === 'dowolny' ? 'Dowolny' : f,
+        onclick: () => {
+          s.frame = f === '4:3' ? '' : f;
+          units.forEach(u => u.rows.forEach(gi => [ROWS[gi], ROWS[gi].ans, decoyHost(ROWS[gi])].forEach(b => { if (b && b.media) b.media = b.media.map(sameShape); })));
+          units.forEach(draw); step();
+        } }))),
+  /* Wszystkie obrazki naraz: wypelnione i na srodku albo z powrotem domyslne (kasuje reczne ustawienia). */
+  h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Obrazki' }),
+    [['Wypełnij wszystkie', true, 'Każdy obrazek wypełnia kadr, na środku'], ['Domyślnie', false, 'Zdjęcia wypełniają kadr, ikonki są całe z marginesem. Kasuje ręczne ustawienia obrazków.']].map(([text, all, title]) =>
+      h('button', { type: 'button', class: 'ed-btn', text, title, onclick: () => {
+        units.forEach(u => $$('.is-tile > .slot:not(:last-child) .md-img', u.el).forEach(fr => { if (fr._fit) fr._fit(all); }));
+        units.forEach(draw); step();
+      } })))];
+}
+/* Trudniejszy Matching: w prawej kolumnie czesc slowa jest ukryta, dopoki para nie jest polaczona. */
+function hidePicker(s) {
+  return h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Prawa kolumna' }), [['Całe słowa', false], ['Ukryj część', true]].map(([text, on]) =>
+    h('button', { type: 'button', class: 'ed-btn' + (!!s.hide === on ? ' is-on' : ''), text,
+      onclick: () => { s.hide = on; UNITS.filter(x => x.sec === s).forEach(draw); step(); } })));
+}
 function draw(u) {
   const s = u.sec;
   [u.top, u.title, u.instr, u.body].forEach(x => { if (x) x.innerHTML = ''; });
-  if (u.top) append(u.top, editing ? slotEl('Nad sekcją', s) : mediaEl(s));
+  if (u.top) append(u.top, editing ? [slotEl('Nad sekcją', s), FRAMED.includes(u.type) ? framePicker(s, u.type) : u.type === 'matching' ? hidePicker(s) : null] : mediaEl(s));
+  if (FRAMED.includes(u.type)) {
+    u.el.classList.toggle('is-free', s.frame === 'dowolny' && u.type !== 'pick');
+    u.el.style.setProperty('--ar', (s.frame && s.frame !== 'dowolny' ? s.frame : '4:3').replace(':', ' / '));   // Wybierz obrazek: dowolny = 4:3
+  }
   append(u.title, [/^\p{Extended_Pictographic}/u.test(s.title) ? null : h('span', { class: 'sec-emoji', text: TYPE[u.type].emoji }),
     editing ? fieldEl(() => s.title, v => { s.title = oneLine(v) || TYPE[u.type].name; s.showEmoji = !v; }) : s.title]);
   append(u.instr, editing ? fieldEl(() => s.instr, v => { s.instr = oneLine(v); }, 'Instrukcja pod tytułem') : s.instr);
@@ -2871,7 +2973,7 @@ function decorate(u) {
     el._gi = gi;
     const head = u.rows.length > 1 && $('.sc-head, .item-head, .pl-strip, .wr-prompt', el);
     if (head) head.prepend(h('span', { class: 'item-num', text: String(i + 1) }));
-    placeMedia(u, el, gi);
+    if (u.type !== 'pick') placeMedia(u, el, gi);
     if (u.type !== 'cornell' && hasMedia(ROWS[gi].ans)) {   // w zdrapkach obrazek odpowiedzi lezy pod powloka
       const ans = mediaEl(ROWS[gi].ans);
       ans.classList.add('is-ans');
@@ -2879,7 +2981,7 @@ function decorate(u) {
     }
     if (TYPE[u.type].diff && u.type !== 'writing') append(el, footEl(u, gi));
   });
-  if (!RATER && ['matching', 'categorize'].includes(u.type)) append(u.body, commentEl(u, '*'));
+  if (!RATER && ['matching', 'categorize', 'label'].includes(u.type)) append(u.body, commentEl(u, '*'));
 }
 /* Dol pozycji, taki sam na telefonie i komputerze: komentarz z lewej, samoocena i oznaczenia z prawej. */
 function footEl(u, gi) {
@@ -3140,11 +3242,14 @@ function finishEarly() {
 
 const flat = a => [].concat.apply([], a);
 
+/* Enter z klawiatury telefonu czasem przychodzi tylko jako kod 13. Przycisk "Gotowe" (enterkeyhint)
+   zamiast "Dalej" sprawia, ze telefon w ogole wysyla Enter, a nie przeskakuje do nastepnego pola. */
+const isEnter = e => e.key === 'Enter' || e.keyCode === 13;
 /* Wspolne pole "wpisz odpowiedz" (Word Scramble, Translate; Translate ma wlasne check). */
 function answerTask(u, st, gi, answer, item, o) {
   st.v = st.v || {};
   st.ok = st.ok || [];
-  const input = h('input', { type: 'text', class: 'field', placeholder: o.placeholder || '', autocomplete: 'off',
+  const input = h('input', { type: 'text', class: 'field', placeholder: o.placeholder || '', autocomplete: 'off', enterkeyhint: 'done',
     autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Twoja odpowiedź' });
   const api = {
     input,
@@ -3191,7 +3296,7 @@ function answerTask(u, st, gi, answer, item, o) {
   };
   input.value = st.v[gi] || '';
   input.addEventListener('input', () => { st.v[gi] = input.value; if (o.after) o.after(); save(); });
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); api.check(); } });
+  input.addEventListener('keydown', e => { if (isEnter(e)) { e.preventDefault(); api.check(); } });
   return api;
 }
 
@@ -3204,6 +3309,27 @@ function focusNext(u, from) {
 
 /* ---------- Matching ---------- */
 
+/* Trudniejszy Matching: najdluzsze slowo zostaje z pierwsza litera, pojedyncze slowo z pierwsza i ostatnia
+   („a s____ of bread”, „w____r”). Gdy dwie pozycje wygladalyby tak samo (piece / peace), obie chowaja kolejne slowo. */
+function maskAll(texts) {
+  const words = texts.map(s => s.match(/[\p{L}'’]+/gu) || []);
+  const cand = words.map(ws => ws.filter(w => w.length > 1).sort((a, b) => b.length - a.length));
+  const pick = texts.map(() => 0);
+  const part = i => {
+    const w = cand[i][pick[i]], s = texts[i];
+    if (!w) return [s];
+    const at = s.indexOf(w), end = words[i].length === 1 && w.length > 2 ? w.slice(-1) : '';
+    return [s.slice(0, at), w[0] + '_'.repeat(w.length - 1 - end.length) + end, s.slice(at + w.length)];
+  };
+  for (let round = 0; round < 6; round++) {
+    const seen = {}, keys = texts.map((s, i) => part(i).join('').toLowerCase());
+    keys.forEach((k, i) => { (seen[k] = seen[k] || []).push(i); });
+    const clash = [].concat(...Object.values(seen).filter(g => g.length > 1));
+    if (!clash.length) break;
+    clash.forEach(i => { pick[i]++; });
+  }
+  return texts.map((s, i) => { const p = part(i); return p.length < 3 ? [s] : [p[0], h('span', { class: 'mt-gap', text: p[1] }), p[2]]; });
+}
 MOD.matching = {
   build(u, st, body) {
     st.pairs = st.pairs || [];
@@ -3217,8 +3343,15 @@ MOD.matching = {
     function paint(gi, n) {
       const c = PALETTE[(n - 1) % PALETTE.length];
       [L[gi], R[gi]].forEach(b => { b.classList.add('is-paired'); b.style.setProperty('--pc', c); b.setAttribute('data-pair', n); b.classList.remove('is-sel'); });
+      unmask(R[gi]);
       const badge = R[gi].closest('.mt-row').querySelector('.lv-badge');
       if (badge) badge.classList.add('is-active');
+    }
+    /* Ukryte slowo wraca po polaczeniu pary albo gdy oczko odslania slowa (razem z wymowa). */
+    function unmask(b, back) {
+      if (!b._hid) return;
+      if (back) b._txt.replaceWith(b._hid); else b._hid.replaceWith(b._txt);
+      b.closest('.mt-row').querySelector('.ibtn-side').classList.toggle('is-blank', !!back);
     }
     function burst(instant) {
       $$('.mt-decoy', body).forEach(b => {
@@ -3260,12 +3393,27 @@ MOD.matching = {
       colL.appendChild(h('div', { class: 'mt-row' },
         iconBtn('solve', 'Połącz tę parę', () => { if (!st.pairs.includes(gi)) { sound('correct'); match(gi, false); } }, 'ibtn-side'), b));
     });
-    right.forEach(it => {
-      const b = h('button', { type: 'button', class: 'mt-item' + (it.gi < 0 ? ' mt-decoy' : ''), 'data-gi': it.gi, onclick: () => pick('R', it.gi, b) }, it.gi < 0 ? null : placeEl(ROWS[it.gi].ans, it.text), it.text);
+    const hide = !!u.sec.hide;   // wymowa tez czeka, bo zdradzilaby slowo
+    const masks = hide ? maskAll(right.map(it => it.text)) : [];
+    right.forEach((it, i) => {
+      const txt = document.createTextNode(it.text), hid = hide && it.text ? h('span', { class: 'mt-hid' }, masks[i]) : null;
+      const b = h('button', { type: 'button', class: 'mt-item' + (it.gi < 0 ? ' mt-decoy' : ''), 'data-gi': it.gi, onclick: () => pick('R', it.gi, b) }, it.gi < 0 ? null : placeEl(ROWS[it.gi].ans, it.text),
+        hid || txt);
+      Object.assign(b, { _txt: txt, _hid: hid });
       if (it.gi >= 0) R[it.gi] = b;
       const box = h('div', { class: 'mt-box' }, b, it.gi >= 0 ? h('div', { class: 'diff-overlay' }, diffWidget(it.gi)) : null);
-      colR.appendChild(h('div', { class: 'mt-row' }, box, levelBadge(it.gi), ttsBtn(it.text || ' ', 'ibtn-side' + (it.text ? '' : ' is-blank'))));
+      colR.appendChild(h('div', { class: 'mt-row' }, box, levelBadge(it.gi), ttsBtn(it.text || ' ', 'ibtn-side' + (it.text && !hide ? '' : ' is-blank'))));
     });
+    /* Oczko odslania i znow ukrywa slowa; polaczone pary zostaja odsloniete. */
+    const reveal = hide && iconBtn('eye', '', () => { sound('tap'); st.shown = !st.shown; save(); showAll(); }, 'mt-eye');
+    function showAll() {
+      $$('.mt-item', colR).forEach(b => { if (b._hid && !b.classList.contains('is-paired') && !!b._hid.parentNode === !!st.shown) unmask(b, !st.shown); });
+      reveal.innerHTML = st.shown ? ICO.eyeOff : ICO.eye;   // ikonka mowi, co zrobi klikniecie
+      reveal.title = st.shown ? 'Ukryj część słów' : 'Odsłoń słowa';
+      reveal.setAttribute('aria-label', reveal.title);
+      reveal.setAttribute('aria-pressed', st.shown ? 'true' : 'false');
+    }
+    if (reveal) { u.instr.appendChild(reveal); showAll(); }
     append(body, h('div', { class: 'mt-grid' }, colL, colR));
     append(body, noteTabs(u, u.rows.map((gi, i) => ({ gi, label: stripBraces(ROWS[gi].en) || ROWS[gi].pl || 'Para ' + (i + 1), head: [stripBraces(ROWS[gi].en), ROWS[gi].pl].filter(Boolean).join(' · '), ready: () => st.pairs.includes(gi) }))));
 
@@ -3352,9 +3500,58 @@ MOD.scramble = {
 };
 
 /* ---------- Quiz ---------- */
+/* Wybor jednej odpowiedzi (Quiz, Wybierz obrazek). optEl(o, i, pick) buduje przycisk opcji.
+   Klik sprawdza od razu, podpowiedz skresla losowa zla odpowiedz. */
+function choiceItem(u, st, gi, opts, right, optEl, onPaint) {
+  st.ok = st.ok || []; st.bad = st.bad || {}; st.elim = st.elim || {};
+  const item = h('div', { class: 'item' });
+  const answered = () => st.ok.includes(gi);
+  const els = opts.map((o, i) => optEl(o, i, () => { if (!els[i].classList.contains('is-elim')) choose(o); }));
+  const hintB = iconBtn('hint', 'Podpowiedź: usuń jedną złą odpowiedź', () => hint());
+  const solveB = iconBtn('solve', 'Rozwiąż', () => { if (!answered()) { sound('correct'); choose(right, true); } });
+  const left = () => opts.filter(o => o !== right && !(st.elim[gi] || []).includes(o) && !(st.bad[gi] || []).includes(o));
+  function paint() {
+    const bad = st.bad[gi] || [], el = st.elim[gi] || [];
+    els.forEach((b, i) => {
+      b.classList.toggle('is-ok', answered() && opts[i] === right);
+      b.classList.toggle('is-wrong', bad.includes(opts[i]));
+      b.classList.toggle('is-elim', el.includes(opts[i]));
+    });
+    item.classList.toggle('is-done', answered());
+    hintB.disabled = left().length <= 1;
+    if (onPaint) onPaint(answered());
+  }
+  function choose(o, solved) {
+    if (answered()) return;
+    if (o === right) {
+      if (!solved) sound('correct');
+      addOnce(st.ok, gi);
+      paint();
+      save();
+      checkCount(u, st.ok.length);
+    } else {
+      const bad = st.bad[gi] = st.bad[gi] || [];
+      if (bad.includes(o)) return;
+      sound('wrong');
+      bad.push(o);
+      paint();
+      save();
+    }
+  }
+  function hint() {
+    const l = left();
+    if (answered() || l.length <= 1) return;
+    sound('tap');
+    (st.elim[gi] = st.elim[gi] || []).push(l[Math.floor(Math.random() * l.length)]);
+    paint();
+    save();
+  }
+  return { item, els, btns: [hintB, solveB], paint };
+}
+const letter = i => h('span', { class: 'opt-letter', text: String.fromCharCode(65 + i) });
+
 MOD.quiz = {
   build(u, st, body) {
-    st.ok = st.ok || []; st.bad = st.bad || {}; st.elim = st.elim || {};
     const rng = rngFor(u.key);
     const n = D.quizOptions || 4;
     const pool = uniqCI(u.rows.map(gi => stripBraces(ROWS[gi].en)));
@@ -3371,70 +3568,176 @@ MOD.quiz = {
       const tf = opts.length === 2 && opts.every(t => /^(true|false)$/i.test(t));
       if (tf) opts.sort((a, b) => (/^true$/i.test(a) ? -1 : 1) - (/^true$/i.test(b) ? -1 : 1));
 
-      const item = h('div', { class: 'item' });
-      const optEls = [];
-      const hintB = iconBtn('hint', 'Podpowiedź: usuń jedną złą odpowiedź', () => hint());
-      const solveB = iconBtn('solve', 'Rozwiąż', () => { if (!answered()) { sound('correct'); choose(right, true); } });
-      const answered = () => st.ok.includes(gi);
-
-      function paint() {
-        const bad = st.bad[gi] || [], el = st.elim[gi] || [];
-        optEls.forEach(o => {
-          const t = o.dataset.t;
-          o.classList.toggle('is-ok', answered() && t === right);
-          o.classList.toggle('is-wrong', bad.includes(t));
-          o.classList.toggle('is-elim', el.includes(t));
-        });
-        item.classList.toggle('is-done', answered());
-        const wrongLeft = opts.filter(t => t !== right && !el.includes(t) && !bad.includes(t)).length;
-        hintB.disabled = wrongLeft <= 1;
-      }
-      function choose(t, solved) {
-        if (answered()) return;
-        if (t === right) {
-          if (!solved) sound('correct');
-          addOnce(st.ok, gi);
-          paint();
-          save();
-          checkCount(u, st.ok.length);
-        } else {
-          const bad = st.bad[gi] = st.bad[gi] || [];
-          if (bad.includes(t)) return;
-          sound('wrong');
-          bad.push(t);
-          paint();
-          save();
-        }
-      }
-      function hint() {
-        const el = st.elim[gi] = st.elim[gi] || [];
-        const bad = st.bad[gi] || [];
-        const left = opts.filter(t => t !== right && !el.includes(t) && !bad.includes(t));
-        if (answered() || left.length <= 1) return;
-        sound('tap');
-        el.push(left[Math.floor(Math.random() * left.length)]);
-        paint();
-        save();
-      }
-
-      const grid = h('div', { class: 'opts', 'data-n': opts.length });
-      opts.forEach((t, oi) => {
-        const b = h('button', { type: 'button', class: 'opt', 'data-t': t, onclick: () => { if (!b.classList.contains('is-elim')) choose(t); } },
-          h('span', { class: 'opt-letter', text: String.fromCharCode(65 + oi) }), h('span', { class: 'opt-text', text: t }));
-        optEls.push(b);
-        grid.appendChild(h('div', { class: 'opt-wrap' }, b, tf ? null : ttsBtn(t, 'ibtn-side')));
-      });
-      append(item, [
+      const c = choiceItem(u, st, gi, opts, right, (t, i, pick) => h('button', { type: 'button', class: 'opt', onclick: pick }, letter(i), h('span', { class: 'opt-text', text: t })));
+      append(c.item, [
         h('div', { class: 'item-head' }, h('span', { class: 'item-prompt', text: r.pl }),
-          h('div', { class: 'btns' }, hintB, solveB, afterBtns(u, gi)[0])),
-        grid, noteEl(gi)
+          h('div', { class: 'btns' }, c.btns, afterBtns(u, gi)[0])),
+        h('div', { class: 'opts', 'data-n': opts.length }, c.els.map((b, i) => h('div', { class: 'opt-wrap' }, b, tf ? null : ttsBtn(opts[i], 'ibtn-side')))),
+        noteEl(gi)
       ]);
-      paint();
-      list.appendChild(item);
+      c.paint();
+      list.appendChild(c.item);
     });
     append(body, list);
   },
   solve(u, st) { st.ok = st.ok || []; u.rows.forEach(gi => addOnce(st.ok, gi)); }
+};
+
+/* ---------- Wybierz obrazek ----------
+   Obrazek wiersza jest dobra odpowiedzia, zlymi sa obrazki-pulapki z distractors i obrazki innych wierszy. Nagranie
+   w wierszu zamienia zadanie w sluchanie: tekst pokazuje sie dopiero po odpowiedzi. */
+function picOf(o) {
+  const md = $$('.md', mediaEl(typeof o === 'string' ? { media: [o] } : ROWS[o])).find(m => $('.md-img', m));
+  return h('div', { class: 'media' }, md || h('div', { class: 'md-empty', html: ICO.image }));
+}
+MOD.pick = {
+  build(u, st, body) {
+    const rng = rngFor(u.key);
+    const word = gi => stripBraces(ROWS[gi].en);
+    const list = h('div', { class: 'stack' });
+    u.rows.forEach(gi => {
+      const others = u.rows.filter(x => x !== gi && word(x).toLowerCase() !== word(gi).toLowerCase());
+      const wrong = shuffled(ROWS[gi].distractors.filter(isPicSrc), rng).concat(shuffled(others, rng));   // pulapki najpierw
+      const opts = shuffled([gi].concat(wrong.slice(0, (D.quizOptions || 4) - 1)), rng);
+      const rec = mediaEl(ROWS[gi]);
+      $$('.md', rec).forEach(m => { if ($('.md-img', m)) m.remove(); });
+      const listen = rec.children.length > 0;
+      const prompt = h('span', { class: 'item-prompt', text: word(gi) });
+      const c = choiceItem(u, st, gi, opts, gi, (o, i, pick) => h('button', { type: 'button', class: 'pk-opt pic-tile', 'aria-label': 'Obrazek ' + 'ABCDEF'[i], onclick: pick }, letter(i), picOf(o)),
+        done => { prompt.hidden = listen && !done; });
+      append(c.item, [
+        h('div', { class: 'item-head' }, prompt, listen ? rec : null, h('div', { class: 'btns' }, c.btns, afterBtns(u, gi, word(gi)))),
+        h('div', { class: 'opts pk-opts', 'data-n': opts.length }, c.els),
+        noteEl(gi)
+      ]);
+      c.paint();
+      list.appendChild(c.item);
+    });
+    append(body, list);
+  },
+  solve: MOD.quiz.solve
+};
+
+/* ---------- Podpisz obrazki ----------
+   Slowa (z atrapami z distractors) przeciaga sie albo klika na obrazki, a "Sprawdz" ocenia
+   wszystkie naraz: dobre zostaja na miejscu, zle wracaja do puli.
+   st.at = { obrazek: slowo } czeka na sprawdzenie, st.ok = obrazki z dobrym podpisem. */
+function labelWords(u) {
+  const words = u.rows.map(gi => ({ id: String(gi), t: stripBraces(ROWS[gi].en) }));
+  const decoys = uniqCI([].concat.apply([], u.rows.map(gi => ROWS[gi].distractors)), words.map(w => w.t));
+  return shuffled(words.concat(decoys.map((t, i) => ({ id: 'd' + i, t }))), rngFor(u.key));
+}
+MOD.label = {
+  build(u, st, body) {
+    st.at = st.at || {}; st.ok = st.ok || [];
+    const words = labelWords(u), byId = id => words.find(w => w.id === id);
+    const fits = gi => String((byId(st.at[gi]) || {}).t).toLowerCase() === stripBraces(ROWS[gi].en).toLowerCase();
+    const used = id => st.ok.includes(+id) || Object.values(st.at).includes(id);
+    const tiles = {};
+    let sel = null, drag = null;
+    /* Blad i podpowiedz licza sie przy obrazku, ktorego dotycza. */
+    const hurt = (gi, help) => {
+      if (RATER || isDone(u)) return;
+      const p = pen(u.key);
+      p.loss['p' + gi] = 0.5;
+      if (help) p.help = true;
+    };
+    const unplace = id => Object.keys(st.at).forEach(k => { if (st.at[k] === id) delete st.at[k]; });
+    function put(id, gi) {
+      if (st.ok.includes(gi)) return;
+      unplace(id);
+      st.at[gi] = id;   // slowo, ktore tu lezalo, wraca do puli
+      sel = null;
+      sound('tap');
+      render();
+      save();
+    }
+    function chipFor(w, gi) {
+      const ok = st.ok.includes(gi);
+      return h('button', { type: 'button', class: 'chip' + (ok ? ' is-ok' : '') + (sel === w.id ? ' is-in' : ''), text: w.t, disabled: ok, draggable: ok ? 'false' : 'true',
+        onclick: e => {
+          e.stopPropagation();
+          if (gi != null && sel && sel !== w.id) return put(sel, gi);
+          sound('tap');
+          if (gi != null) { delete st.at[gi]; sel = null; save(); }   // klik w polozone slowo zdejmuje je z obrazka
+          else sel = sel === w.id ? null : w.id;
+          render();
+        },
+        ondragstart: e => { drag = w.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', w.t); } catch (x) { /* nic */ } },
+        ondragend: () => { drag = null; $$('.is-over', body).forEach(z => z.classList.remove('is-over')); } });
+    }
+    function target(el, ok, onDrop) {
+      el.addEventListener('dragover', e => { if (drag && ok()) { e.preventDefault(); el.classList.add('is-over'); } });
+      el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('is-over'); });
+      el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('is-over'); if (drag) onDrop(drag); drag = null; });
+    }
+    const pool = h('div', { class: 'chips cat-pool' });
+    target(pool, () => true, id => { unplace(id); sound('tap'); render(); save(); });
+    const grid = h('div', { class: 'lb-grid' }, u.rows.map((gi, i) => {
+      const slot = h('div', { class: 'lb-slot' });
+      const el = h('div', { class: 'lb-tile', role: 'button', tabindex: '0', 'aria-label': 'Obrazek ' + (i + 1),
+        onclick: () => { if (sel) put(sel, gi); }, onkeydown: e => { if (e.key === 'Enter' && sel) put(sel, gi); } },
+        h('div', { class: 'lb-pic pic-tile' }, placeEl(ROWS[gi], '')), slot);
+      target(el, () => !st.ok.includes(gi), id => put(id, gi));
+      tiles[gi] = { el, slot };
+      return el;
+    }));
+    const check = h('button', { type: 'button', class: 'pill-btn', html: ICO.check + '<span>Sprawdź</span>', onclick: () => run() });
+    const hint = h('button', { type: 'button', class: 'ibtn ibtn-hint', title: 'Podpowiedź: podpisz jeden obrazek', 'aria-label': 'Podpowiedź', html: ICO.hint, onclick: () => tip() });
+    function lock(gi) {
+      const other = Object.keys(st.at).find(k => st.at[k] === String(gi));
+      if (other && other !== String(gi)) st.at[other] = st.at[gi];   // takie samo slowo z innego obrazka zajmuje zwolnione miejsce
+      delete st.at[gi];
+      addOnce(st.ok, gi);
+    }
+    function run() {
+      const all = Object.keys(st.at).map(Number), bad = all.filter(gi => !fits(gi));
+      if (!all.length) return;
+      all.forEach(gi => { if (!bad.includes(gi)) lock(gi); });
+      bad.forEach(gi => { delete st.at[gi]; hurt(gi); });
+      if (bad.length) { playNow('wrong'); streakBreak(); } else sound('correct');
+      save();
+      /* Zle slowa chwile stoja na czerwono, potem wracaja do puli. */
+      bad.forEach(gi => { const c = $('.chip', tiles[gi].slot); if (c) c.classList.add('is-wrong'); flashBad(tiles[gi].el); });
+      all.forEach(gi => { if (!bad.includes(gi)) { const c = $('.chip', tiles[gi].slot); if (c) { c.classList.add('is-ok'); c.disabled = true; } } });
+      check.disabled = true;
+      setTimeout(render, bad.length ? 650 : 0);
+      checkCount(u, st.ok.length);
+    }
+    function tip() {
+      const left = u.rows.filter(gi => !st.ok.includes(gi));
+      if (!left.length) return;
+      const gi = left[Math.floor(Math.random() * left.length)];
+      hurt(gi, true);
+      unplace(String(gi));
+      lock(gi);
+      sound('tap');
+      render();
+      save();
+      checkCount(u, st.ok.length);
+    }
+    function render() {
+      pool.innerHTML = '';
+      words.filter(w => !used(w.id)).forEach(w => pool.appendChild(chipFor(w)));
+      if (!pool.children.length) pool.appendChild(h('span', { class: 'un-empty', text: 'Wszystkie słowa rozłożone' }));
+      u.rows.forEach(gi => {
+        const t = tiles[gi], id = st.ok.includes(gi) ? String(gi) : st.at[gi];
+        t.slot.innerHTML = '';
+        if (id && byId(id)) t.slot.appendChild(chipFor(byId(id), gi));
+        t.el.classList.toggle('is-armed', !!sel && !st.ok.includes(gi));
+      });
+      const done = st.ok.length === u.rows.length;
+      if (done) $$('.chip', pool).forEach(c => { c.disabled = true; c.classList.add('is-struck'); });   // zostaly same atrapy
+      check.disabled = !Object.keys(st.at).length;
+      check.parentNode.hidden = done;
+      hint.disabled = done;
+      if (u.notes) u.notes(true);
+    }
+    const tabs = noteTabs(u, u.rows.map(gi => ({ gi, label: byId(String(gi)).t, head: byId(String(gi)).t, ready: () => st.ok.includes(gi) })));
+    append(body, [h('div', { class: 'cat-top' }, pool, h('div', { class: 'btns' }, hint)), grid, h('div', { class: 'lb-foot' }, check), tabs]);
+    render();
+  },
+  solve(u, st) { st.at = {}; st.ok = u.rows.slice(); }
 };
 
 /* ---------- Sentence Unscramble ---------- */
@@ -3847,12 +4150,12 @@ MOD.gapfill = {
         if (!p.gap) { sentence.appendChild(document.createTextNode(p.text)); return; }
         const k = gk++;
         const words = p.show.split(/\s+/).length;
-        const inp = h('input', { type: 'text', class: 'gap', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+        const inp = h('input', { type: 'text', class: 'gap', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done',
           placeholder: words > 1 ? '✎ ' + words : '✎', 'aria-label': 'Luka ' + (k + 1) });
         inp.value = vals[k] || '';
         inp.addEventListener('focus', () => { sel = k; inputs.forEach(x => x.classList.toggle('is-sel', x === inp)); });
         inp.addEventListener('input', () => { vals[k] = inp.value; fitGap(inp); save(); });
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(k); } });
+        inp.addEventListener('keydown', e => { if (isEnter(e)) { e.preventDefault(); check(k); } });
         inputs.push(inp);
         sentence.appendChild(inp);
       });
@@ -4305,22 +4608,24 @@ MOD.links = {
 /* ---------- Tekst albo wlasne zadanie w HTML ---------- */
 /* HTML dziala w osobnej ramce, wiec nie moze zepsuc karty. Dostaje jej kolory i czcionki. */
 const FRAME_STORE = '<script>["localStorage","sessionStorage"].forEach(function(k){var s={};Object.defineProperty(window,k,{value:{getItem:function(n){return n in s?s[n]:null},setItem:function(n,v){s[n]=String(v)},removeItem:function(n){delete s[n]},clear:function(){s={}}}})})<\/script>';
+/* Ramka zglasza wysokosc tresci. Strona ustawiona na 100vh rosnie razem z ramka, dlatego limit 85vh jest w CSS. */
+const FRAME_SIZE = '<script>new ResizeObserver(function(){parent.postMessage({wsHeight:document.documentElement.offsetHeight},"*")}).observe(document.documentElement)<\/script>';
 function htmlFrame(code, host) {
   const css = getComputedStyle(host);
   const vars = ['solid', 'accent', 'accent-2', 'ink', 'tint', 'tint-2', 'line-2', 'text', 'dim', 'ok', 'bad', 'font-body', 'font-display']
     .map(v => '--' + v + ':' + css.getPropertyValue('--' + v)).join(';');
   const f = h('iframe', { class: 'tx-frame', title: 'Zadanie', sandbox: 'allow-scripts allow-forms allow-popups allow-modals' });
-  /* Caly projekt (strona z <html>) zostaje bez zmian: wlasny wyglad, stala wysokosc i wlasne przewijanie. */
+  /* Caly projekt (strona z <html>) zostaje bez zmian: wlasny wyglad i wlasne przewijanie. */
   if (/^\s*<(!doctype|html)/i.test(code)) {
     f.classList.add('is-page');
-    f.srcdoc = code.replace(/^\s*(<!doctype[^>]*>)?/i, m => m + FRAME_STORE);
+    f.srcdoc = code.replace(/^\s*(<!doctype[^>]*>)?/i, m => m + FRAME_STORE) + FRAME_SIZE;
     return f;
   }
   f.srcdoc = '<!DOCTYPE html><html lang="pl"><meta charset="UTF-8">' +
     '<style>:root{' + vars + '}*{box-sizing:border-box}html{font-size:18px}body{margin:0;font-family:var(--font-body);color:var(--text);line-height:1.55}' +
     'button,input,select,textarea{font:inherit;color:inherit;border:0;border-radius:12px;padding:.55em 1em;background:var(--tint-2)}' +
     'button{font-weight:600;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}button:hover{background:var(--line-2)}</style>' + FRAME_STORE + code +
-    '<script>new ResizeObserver(function(){parent.postMessage({wsHeight:document.documentElement.offsetHeight},"*")}).observe(document.documentElement)<\/script>' +
+    FRAME_SIZE +
     $$('link[rel="stylesheet"]').map(l => l.outerHTML).join('');
   return f;
 }
@@ -4717,7 +5022,7 @@ function mediaEl(host) {
   box._host = host;
   return box;
 }
-const TILES = ['cornell', 'matching', 'categorize'];   // tu obrazek wypelnia cale pole
+const TILES = ['cornell', 'matching', 'categorize', 'label', 'pick'];   // tu obrazek wypelnia cale pole
 /* Gdy nie ma ani tekstu, ani obrazka, zostaje puste miejsce. */
 function placeEl(host, text) {
   const box = mediaEl(host);
@@ -4730,29 +5035,98 @@ function mediaChanged(host) {
   step();
 }
 
-/* Obrazek w kadrze k = [szerokosc %, proporcja, x %, y %, powiekszenie]. W trybie edycji
-   przeciaganie przesuwa obrazek, uchwyt w rogu zmienia rozmiar (proporcje zostaja),
-   uchwyt na dole przycina wysokosc, a suwak powieksza. */
+/* Obrazek w kadrze k = [szerokosc %, proporcja kadru, x %, y %, rozmiar, ksztalt]. Rozmiar 1 = obrazek wypelnia kadr
+   (domyslnie dla zdjec), mniej = mniejszy, z tlem dookola, wiecej = powiekszony. Rozmiar 0 = caly obrazek z marginesem (domyslnie dla ikonek).
+   Ksztalt tylko na kafelku, gdy ma byc inny niz w sekcji (0 = dowolny). W trybie edycji przeciaganie przesuwa
+   obrazek, uchwyt w rogu zmienia rozmiar (na kafelku: obrazka w polu), uchwyt na dole przycina wysokosc. */
+/* Ikonka (domyslnie cala, z marginesem) czy zdjecie (domyslnie wypelnia kadr)? JPG to zdjecie, a reszte
+   (SVG, PNG, GIF, WebP) sprawdzamy: przezroczyste brzegi = ikonka. Gdy sie nie da sprawdzic (obcy adres): ikonka. */
+const ICONS = new Map();
+function lookOf(name, src) {
+  const ext = ((/^data:image\/(\w+)/.exec(src) || /\.(\w+)(\?|$)/.exec(name) || [])[1] || '').toLowerCase();
+  return /^(jpe?g|bmp)$/.test(ext) ? false : ICONS.get(src);   // undefined: jeszcze nie wiadomo
+}
+function checkLook(src) {
+  return new Promise(done => {
+    const t = new Image(), end = v => { ICONS.set(src, v); done(v); };
+    if (/^https?:/.test(src)) t.crossOrigin = 'anonymous';
+    t.onerror = () => end(true);
+    t.onload = () => {
+      try {
+        const n = 24, c = h('canvas', { width: n, height: n }), x = c.getContext('2d');
+        x.drawImage(t, 0, 0, n, n);
+        const d = x.getImageData(0, 0, n, n).data;
+        let clear = 0;
+        for (let p = 0; p < n * n; p++) if ((p < n || p >= n * n - n || p % n === 0 || p % n === n - 1) && d[p * 4 + 3] < 250) clear++;
+        end(clear > (4 * n - 4) / 4);   // co najmniej czwarta czesc brzegu
+      } catch (e) { end(true); }
+    };
+    t.src = src;
+  });
+}
 function cropEl(host, i, name, src, crop) {
   let k = crop ? crop.split(',').map(Number) : null;
   const img = h('img', { src: src, alt: '', draggable: 'false' });
   const fr = h('div', { class: 'md-img' }, img);
   /* Adres bez rozszerzenia, ktory nie jest obrazkiem, to zwykle nagranie. */
   img.onerror = () => { if (/^https?:/.test(src) && !/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(name.split('?')[0])) fr.replaceWith(playerEl('audio', src, name)); else lose(name); };
+  const ratio = () => +(img.naturalWidth / img.naturalHeight || 1).toFixed(2);
+  const frameRatio = () => {
+    const m = getComputedStyle(fr).aspectRatio.match(/([\d.]+)\s*\/\s*([\d.]+)/);
+    return m ? m[1] / m[2] : fr.offsetHeight ? fr.offsetWidth / fr.offsetHeight : (k && k[1]) || ratio();
+  };
+  let icon = lookOf(name, src), onLook = () => {};
+  if (icon === undefined) {
+    icon = true;
+    checkLook(src).then(v => { if (v !== icon) { icon = v; place(); onLook(); } });
+  }
+  const autoSize = () => { const q = ratio() / frameRatio(); return .9 * Math.min(q, 1 / q); };
+  /* Szerokosc i wysokosc obrazka w % kadru przy rozmiarze s. */
+  const boxOf = s => { const q = ratio() / frameRatio(); return [s * Math.max(1, q) * 100, s * Math.max(1, 1 / q) * 100]; };
+  /* Co widac: zapisany kadr albo domyslny (na srodku), gdy pole ma staly ksztalt. Bez stalego ksztaltu: null. */
+  const shown = () => {
+    if (!k && !/\//.test(getComputedStyle(fr).aspectRatio)) return null;
+    const c = k ? k.slice() : [0, 0, 50, 50, 0];
+    if (!(c[4] > 0)) c[4] = icon || k ? autoSize() : 1;
+    return c;
+  };
+  /* Rozmiar i miejsce obrazka w kadrze, jak object-position: x % i y % wolnego (albo brakujacego) miejsca. */
+  const place = () => {
+    const c = shown();
+    fr.classList.toggle('is-icon', icon && !c);
+    if (!c) { ['width', 'height', 'left', 'top'].forEach(p => { img.style[p] = ''; }); return; }
+    if (!img.naturalWidth || !fr.isConnected) return;
+    const box = boxOf(c[4]);
+    Object.assign(img.style, { width: box[0] + '%', height: box[1] + '%', left: (100 - box[0]) * c[2] / 100 + '%', top: (100 - box[1]) * c[3] / 100 + '%' });
+  };
+  img.addEventListener('load', () => place());
   const paint = () => {
-    if (!k) return;
-    fr.classList.add('is-crop');
-    fr.style.width = k[0] + '%'; fr.style.height = ''; fr.style.aspectRatio = k[1];
-    img.style.objectPosition = img.style.transformOrigin = k[2] + '% ' + k[3] + '%';
-    img.style.transform = 'scale(' + k[4] + ')';
+    const own = !!k && k.length > 5;
+    fr.classList.toggle('is-shaped', own && k[5] > 0);
+    fr.classList.toggle('is-loose', own && !k[5]);
+    if (own && k[5]) fr.style.setProperty('--ar', k[5]);
+    if (k) {
+      fr.classList.add('is-crop');
+      fr.style.width = k[0] + '%'; fr.style.height = ''; fr.style.aspectRatio = k[1];
+    }
+    place();
   };
   paint();
+  requestAnimationFrame(place);   // kadr musi juz stac na karcie
   if (!editing) return [fr];
 
-  const keep = () => { paint(); mediaList(host)[i] = name + '#' + k.map(n => +n.toFixed(2)).join(','); };
+  const code = () => name + '#' + k.map(n => +(+n).toFixed(2)).join(',');
+  const keep = () => { paint(); mediaList(host)[i] = code(); };
   const frame = (w, ht) => {
     const part = w / fr.parentNode.clientWidth * 100;
-    k = [part > 96 ? 100 : part, w / ht].concat(k ? k.slice(2) : [50, 50, 1]);   // blisko brzegu kadr sam siega do konca
+    k = [part > 96 ? 100 : part, w / ht].concat(k ? k.slice(2) : [50, 50, icon ? 0 : 1]);   // blisko brzegu kadr sam siega do konca
+  };
+  const size = () => (shown() || [0, 0, 0, 0, 1])[4];
+  const resize = s => {
+    if (!k) frame(fr.offsetWidth, fr.offsetHeight);
+    k[4] = +Math.max(.2, Math.min(4, s)).toFixed(2);
+    zoom.value = k[4];
+    keep();
   };
   const limit = (v, min, max) => Math.max(min, Math.min(max, v));
   const grip = h('span', { class: 'md-grip', title: 'Zmień rozmiar', html: SVG('<path d="M8 8l8 8"/><path d="M7 12V7h5"/><path d="M17 12v5h-5"/>') });
@@ -4760,12 +5134,16 @@ function cropEl(host, i, name, src, crop) {
   append(fr, [cut, grip]);
   let from = null;   // stan z chwili chwycenia
   fr.addEventListener('pointerdown', e => {
-    from = { x: e.clientX, y: e.clientY, w: fr.offsetWidth, h: fr.offsetHeight, on: e.target, k: k ? k.slice() : [0, 0, 50, 50, 1] };
+    from = { x: e.clientX, y: e.clientY, w: fr.offsetWidth, h: fr.offsetHeight, on: e.target, k: k ? k.slice() : [0, 0, 50, 50, 1], s: size(),
+      tile: !!fr.closest('.is-tile > .slot:not(:last-child)'), box: boxOf(size()) };
     fr.setPointerCapture(e.pointerId);
   });
+  /* Przesuwanie: obrazek idzie za kursorem, takze gdy jest mniejszy niz kadr. */
+  const shift = (v, d, len, part) => Math.abs(100 - part) < 1 ? v : limit(v + d / len * 100 * 100 / (100 - part), 0, 100);
   fr.addEventListener('pointermove', e => {
     if (!from) return;
     const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    if (from.on === grip && from.tile) { resize(from.s * (from.w + dx) / from.w); return; }
     if (from.on === grip) {
       /* Obrazek nad sekcja stoi na srodku, wiec rosnie w obie strony. */
       const w = limit(from.w + dx * (fr.closest('.sec-top') ? 2 : 1), 60, fr.parentNode.clientWidth);
@@ -4773,45 +5151,75 @@ function cropEl(host, i, name, src, crop) {
     } else if (from.on === cut) frame(from.w, limit(from.h + dy, 40, 1200));
     else {
       if (!k) frame(from.w, from.h);
-      k[2] = limit(from.k[2] - dx / from.w * 100, 0, 100);
-      k[3] = limit(from.k[3] - dy / from.h * 100, 0, 100);
+      k[2] = shift(from.k[2], dx, from.w, from.box[0]);
+      k[3] = shift(from.k[3], dy, from.h, from.box[1]);
     }
     keep();
   });
   ['pointerup', 'pointercancel'].forEach(n => fr.addEventListener(n, () => { from = null; step(); }));
-  const zoom = h('input', { type: 'range', min: '1', max: '4', step: '0.05', title: 'Powiększenie', 'aria-label': 'Powiększenie',
-    oninput: () => { if (!k) frame(fr.offsetWidth, fr.offsetHeight); k[4] = +zoom.value; keep(); }, onchange: step });
-  zoom.value = k ? k[4] : 1;
-  /* Dopasuj: cala szerokosc i rozsadna wysokosc. Drugie klikniecie wraca do calego obrazka.
-     W zdrapkach, Matching i kategoriach obrazek bez kadru sam wypelnia pole. */
+  /* Pasek obrazka. CSS pokazuje tylko to, co pasuje do miejsca: poza kafelkami "Na cala szerokosc",
+     na kafelkach (Zdrapki, Podpisz obrazki) ksztalt; rozmiar wszedzie. */
+  const set = fn => { k = k ? k.slice() : [100, fr.offsetHeight ? fr.offsetWidth / fr.offsetHeight : ratio(), 50, 50, icon ? 0 : 1]; fn(k); mediaList(host)[i] = code(); mediaChanged(host); };
+  /* Dla przyciskow sekcji „Obrazki”: wypelnij i na srodek albo wroc do domyslnego (bez zapisanego kadru). */
+  fr._fit = all => {
+    if (all) { k = k ? k.slice() : [100, fr.offsetHeight ? fr.offsetWidth / fr.offsetHeight : ratio(), 50, 50, 1]; k[2] = k[3] = 50; k[4] = 1; }
+    mediaList(host)[i] = all ? code() : name;
+  };
+  const opt = (text, on, run, title) => h('button', { type: 'button', class: 'ed-btn' + (on ? ' is-on' : ''), text, title: title || null, onclick: run });
+  const seg = (cls, label, items) => h('div', { class: 'ed-seg ' + cls }, h('span', { class: 'ed-label', text: label }), items);
+  const zoom = h('input', { type: 'range', min: '0.2', max: '4', step: '0.01', 'aria-label': 'Rozmiar',
+    title: 'W lewo: mniejszy, cały widoczny. W prawo: powiększony.', oninput: () => resize(+zoom.value), onchange: step });
+  zoom.value = size();
+  onLook = () => { zoom.value = size(); };
+  img.addEventListener('load', onLook);
+  requestAnimationFrame(() => { zoom.value = size(); });
+  /* Poza kafelkami: cala szerokosc z rozsadna wysokoscia, drugie klikniecie wraca do obrazka bez kadru. */
   const full = k && k[0] === 100;
-  const fit = edBtn(full ? 'image' : 'fit', full ? 'Cały' : 'Dopasuj', () => {
-    const ratio = Math.max(img.naturalWidth / img.naturalHeight || 0, 1.6, fr.parentNode.clientWidth / 460);
-    mediaList(host)[i] = name + (full || fr.closest('.is-tile > .slot:not(:last-child)') ? '' : '#100,' + ratio.toFixed(2) + ',50,30,1');
+  const fit = edBtn(full ? 'image' : 'fit', full ? 'Bez kadru' : 'Na całą szerokość', () => {
+    mediaList(host)[i] = name + (full ? '' : '#100,' + Math.max(ratio(), 1.6, fr.parentNode.clientWidth / 460).toFixed(2) + ',50,30,1');
     mediaChanged(host);
   });
-  return [fr, [zoom, fit]];
+  fit.classList.add('is-fit-btn');
+  const fill = opt('Dopasuj', false, () => set(k => { k[2] = k[3] = 50; k[4] = 1; }), 'Obrazek wypełnia kadr, na środku');
+  const center = opt('Wyśrodkuj', false, () => set(k => { k[2] = k[3] = 50; }), 'Obrazek na środek kadru, rozmiar zostaje');
+  /* Ksztalt sekcji to domyslny ksztalt; przy obrazku zapisujemy tylko inny (0 = dowolny). */
+  const secShape = () => {
+    const s = fr.closest('.sec');
+    if (!s || s.classList.contains('is-free')) return 0;
+    const v = getComputedStyle(s).getPropertyValue('--ar').split('/').map(Number);
+    return v[0] ? v[0] / (v[1] || 1) : 4 / 3;
+  };
+  const SHAPES = [['4:3', 4 / 3], ['1:1', 1], ['16:9', 16 / 9], ['Dowolny', 0]];
+  const same = (a, b) => Math.abs(a - b) < .02;
+  const nowShape = () => k && k.length > 5 ? k[5] : secShape();
+  const shape = seg('ed-shape', 'Kształt', SHAPES.map(([text, v]) => opt(text, false, () => set(k => {
+    if (!v && nowShape()) { k[0] = 100; k[1] = ratio(); }   // dowolny zaczyna od proporcji samego obrazka
+    if (v) k[0] = 100;
+    k.length = 5;
+    if (!same(v, secShape())) k[5] = v;
+  }), v ? null : 'Dowolny kadr: uchwyt na dole zmienia wysokość')));
+  requestAnimationFrame(() => {
+    const now = nowShape();
+    $$('.ed-btn', shape).forEach((b, j) => b.classList.toggle('is-on', same(SHAPES[j][1], now)));
+  });
+  return [fr, [fit, fill, center, shape, seg('ed-zoom', 'Rozmiar', zoom)]];
 }
 
 /* ---------- Tryb edycji ----------
    Kazde zadanie, niezaleznie od typu, ma te same miejsca: polecenie, odpowiedz i notatke.
    W kazdym jest tekst oraz obrazki i nagrania. */
-const FILE_MAX = 30e6;   // wieksze pliki nie sa wbudowywane, maja lezec obok karty
 let target = null;   // host, do ktorego trafi wklejony plik
 
-/* Obrazki zmniejszamy do 1200 px, reszta plikow wchodzi bez zmian. */
-async function fileData(f) {
-  if (/^image\/(png|jpe?g|webp|bmp)$/.test(f.type)) {
-    const bmp = await createImageBitmap(f);
-    const s = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-    const c = h('canvas', { width: Math.round(bmp.width * s), height: Math.round(bmp.height * s) });
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return c.toDataURL('image/webp', 0.86);
-  }
-  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+/* Wklejony zrzut ("image.png") dostaje nazwe od tekstu zadania, zeby dalo sie go potem znalezc. */
+const GENERIC = /^(image|obraz|clipboard|pasted|screenshot|zrzut|unnamed|download|blob)[^.]*\.\w+$/i;
+function nameHint(host) {
+  const r = ROWS.find(x => x === host || x.ans === host || x.pics === host);
+  const t = r ? (isHtml(r.en) ? r.pl : stripBraces(r.en) || r.pl) : host.title;
+  return String(t || '').replace(/[|#\t[\]{}\\/:*?"<>]/g, ' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 }
-async function storeFile(f) {
+async function storeFile(f, hint) {
   let name = f.name.replace(/[|#\t[\]]/g, ' ').trim();
+  if (hint && GENERIC.test(name)) name = hint + name.slice(name.lastIndexOf('.'));
   if (f.size > FILE_MAX) toast('Duży plik. Trzymaj „' + name + '” w tym samym folderze co karta.');
   else {
     let data;
@@ -4825,8 +5233,9 @@ async function storeFile(f) {
 }
 /* list: pliki albo adresy. Trafiaja do hosta, a obrazki w sekcji Tekst w miejsce kursora (area). */
 async function addMedia(host, list, area) {
+  const hint = nameHint(host);
   for (const x of list) {
-    const name = typeof x === 'string' ? x.trim().replace(/\|/g, '%7C').replace(/]/g, '%5D') : await storeFile(x);
+    const name = typeof x === 'string' ? x.trim().replace(/\|/g, '%7C').replace(/]/g, '%5D') : await storeFile(x, hint);
     if (!name) continue;
     if (area && (typeof x === 'string' || /^image/.test(x.type))) {
       area.setRangeText('![' + name + ']', area.selectionStart, area.selectionEnd, 'end');
@@ -4860,12 +5269,22 @@ function slotEl(label, host, field, bare) {
   el._host = host;
   return el;
 }
-const SLOT_NAMES = { text: ['Nagłówek', 'Tekst, HTML'], links: ['Nazwa', 'Adres'], categorize: ['Kategoria', 'Słowa'], writing: ['Po polsku', 'Po angielsku'] };
+const SLOT_NAMES = { text: ['Nagłówek', 'Tekst, HTML'], links: ['Nazwa', 'Adres'], categorize: ['Kategoria', 'Słowa'], writing: ['Po polsku', 'Po angielsku'],
+  label: ['Obrazek', 'Podpis'], pick: ['Obrazek', 'Słowo'] };
+/* Pulapki maja swoje pole tam, gdzie karta ich uzywa. W Wybierz obrazek to obrazki, wiec pole ma pliki. */
+const DECOYS = ['matching', 'quiz', 'unscramble', 'gapfill', 'label'];
+const DECOY_HOST = new WeakMap();
+function decoyHost(r) {
+  if (!DECOY_HOST.has(r)) DECOY_HOST.set(r, { get media() { return r.distractors; }, set media(v) { r.distractors = v; } });
+  return DECOY_HOST.get(r);
+}
 function editRow(u, gi, i) {
   const r = ROWS[gi], names = SLOT_NAMES[u.type] || ['Polecenie', 'Odpowiedź'], text = u.type === 'text', link = u.type === 'links';
   const el = h('div', { class: 'item ed-row' + (TILES.includes(u.type) ? ' is-tile' : '') },
-    slotEl((u.rows.length > 1 ? i + 1 + '. ' : '') + names[0], link ? null : r, fieldEl(() => r.pl, v => setText(gi, v, enText(r)), names[0]), link),
+    slotEl((u.rows.length > 1 ? i + 1 + '. ' : '') + names[0], link ? null : r, names[0] === 'Obrazek' ? null : fieldEl(() => r.pl, v => setText(gi, v, enText(r)), names[0]), link),
     slotEl(names[1], link ? null : text ? r : r.ans, fieldEl(() => enText(r), v => setText(gi, r.pl, v), names[1], text ? ' ed-rich' : ''), link || text),
+    DECOYS.includes(u.type) ? slotEl('Pułapki', null, fieldEl(() => r.distractors.join(' | '), v => { r.distractors = v.split('|').map(x => x.trim()).filter(Boolean); }, 'Pułapki, oddzielone |'), true)
+      : u.type === 'pick' ? slotEl('Złe obrazki', decoyHost(r)) : null,
     link ? null : slotEl('Notatka', r.pics, fieldEl(() => r.note, v => { r.note = v; }, 'Notatka')));
   el._gi = gi;
   return el;
@@ -4882,8 +5301,8 @@ function setText(gi, pl, en) {
 /* Cofnij i Ponow: krok to migawka tekstow i list mediow (bez samych plikow). */
 let steps = [], now = 0;
 function editParts() {
-  return [[D, ['title', 'subtitle', 'look']]].concat(D.sections.map(s => [s, ['title', 'instr', 'showEmoji', 'media']]),
-    ROWS.map(r => [r, ['pl', 'en', 'opts', 'note', 'media']]), ROWS.map(r => [r.ans, ['media']]), ROWS.map(r => [r.pics, ['media']]));
+  return [[D, ['title', 'subtitle', 'look']]].concat(D.sections.map(s => [s, ['title', 'instr', 'showEmoji', 'media', 'frame', 'hide']]),
+    ROWS.map(r => [r, ['pl', 'en', 'opts', 'note', 'media', 'distractors']]), ROWS.map(r => [r.ans, ['media']]), ROWS.map(r => [r.pics, ['media']]));
 }
 function step() {
   const s = JSON.stringify(editParts().map(([o, keys]) => keys.map(k => o[k])));
@@ -5244,7 +5663,7 @@ function parseTags(s) {
 
 /* Najmniejsza liczba wierszy, przy ktorej sekcja ma sens. */
 function minRows(type) {
-  if (type === 'matching' || type === 'categorize') return 2;
+  if (['matching', 'categorize', 'label', 'pick'].includes(type)) return 2;
   return 1;
 }
 
@@ -5342,7 +5761,7 @@ function parseTSV(text) {
         if (!k) { doc.warnings.push('Linia #note: po „#note” podaj tag sekcji i tekst, np. „#note m Tekst notatki”.'); return; }
         (doc.sectionMeta[k] = doc.sectionMeta[k] || {}).note = cleanNote(m[2]);
       }
-      else if (key === 'section' || key === 'deco' || key === 'media') {
+      else if (key === 'section' || key === 'deco' || key === 'media' || key === 'frame' || key === 'hide') {
         /* #section  tag  tytul  instrukcja ("-" = bez instrukcji)
            #deco     tag  <svg>…</svg> (w jednej linii)
            #media    tag  zrodla nad sekcja, jak w kolumnie media */
@@ -5351,6 +5770,8 @@ function parseTSV(text) {
         const m = (doc.sectionMeta[k] = doc.sectionMeta[k] || {});
         if (key === 'deco') m.deco = cells.slice(2).join(' ').trim();
         else if (key === 'media') m.media = splitMedia(cells[2]);
+        else if (key === 'frame') { if (/^(1:1|4:3|16:9|dowolny)$/i.test(cells[2] || '')) m.frame = cells[2].toLowerCase(); }
+        else if (key === 'hide') m.hide = true;
         else {
           if (cells[2]) m.title = cells[2];
           if (cells[3] === '-') m.instrOff = true;
@@ -5543,112 +5964,55 @@ const STYLES = {
 function lookStyle() { return STYLES[S.style] ? S.style : 'clean'; }
 function lookAccent(k) { const st = STYLES[k || lookStyle()]; return st.accent && !S.styleAccent ? st.accent : S.accent; }
 
-const AI_PROMPT = [
-  'Przygotuj dane do mojego kreatora kart pracy w formacie TSV. Odpowiedz wyłącznie jednym blokiem kodu, bez komentarzy przed nim i po nim. Kolumny oddzielaj znakiem tabulacji (nie spacjami).',
-  '',
-  'LINIE USTAWIEŃ (na samym początku, każda zaczyna się od #)',
-  '#title⇥Tytuł karty',
-  '#subtitle⇥Podtytuł (opcjonalnie)',
-  '#section⇥tag⇥Własny tytuł sekcji⇥Własna instrukcja dla ucznia. Puste pole = domyślne, "-" w miejscu instrukcji = bez instrukcji. Tylko tutaj umieszczaj polecenia typu „odpowiedz pełnym zdaniem” czy „użyj Past Simple”.',
-  '#note⇥tag⇥Notatka do całego zadania (opcjonalnie). Uczeń widzi ją po ukończeniu sekcji. Te same zasady co dla notatek w wierszach.',
-  '#deco⇥tag⇥<svg …>…</svg> (opcjonalna ilustracja w nagłówku sekcji, cały kod SVG w jednej linii, z viewBox, prosty i czytelny)',
-  '#order⇥c, m, q, g (kolejność sekcji: od rozgrzewki i rozpoznawania do przypominania i samodzielnego tworzenia)',
-  '',
-  'WIERSZE DANYCH',
-  'Nagłówek: pl⇥en⇥tasks⇥distractors⇥note. Zwykle po lewej (pl) polski, po prawej (en) angielski. W wariantach (niżej) pl bywa poleceniem, pytaniem albo pierwszą połową pary.',
-  'Tagi w kolumnie tasks: c = Zdrapki, m = Matching, s = Word Scramble, q = Quiz, u = Sentence Unscramble, g = Gap Fill, e = Correct the Mistake, t = Translate, w = Writing, k = Categorize, h = Tekst albo HTML, l = Linki. Druga sekcja tego samego typu: g2. Wiersz może trafić do kilku sekcji: "m, q". Zawsze podawaj tag. Do słówek, zwrotów i pytań służą Zdrapki.',
-  '',
-  'ZAPISY SPECJALNE',
-  '- Zdrapki (c): słowo, zwrot albo pytanie po polsku ⇥ odpowiedź po angielsku. Uczeń widzi lewą stronę, a odpowiedź zdrapuje. Przy konkretnych słowach (rzeczy, zwierzęta, jedzenie, pogoda, czynności) daj jedno pasujące emoji na początku pl, np. "🍎 jabłko". Karta pokaże je duże jak obrazek. Przy pojęciach abstrakcyjnych pomiń emoji.',
-  '- Quiz z własnymi odpowiedziami: en = "ship | sheep | shop | chip" (pierwsza poprawna). Bez kresek quiz sam dobierze złe odpowiedzi z innych wierszy.',
-  '- Gap Fill: luki w klamrach w en, np. "I {go} to school." Kilka akceptowanych odpowiedzi: "{go/walk}".',
-  '- Correct the Mistake: w klamrach słowo błędne, po ukośniku poprawne: "She {don\'t/doesn\'t} like it." Dokładnie jeden błąd w zdaniu.',
-  '- Sentence Unscramble i Translate: całe zdania.',
-  '- Writing: pl = polecenie po polsku, en = to samo polecenie po angielsku.',
-  '- Categorize: pl = nazwa kategorii, en = "słowo, słowo, słowo" (co najmniej 2 kategorie w sekcji).',
-  '- Linki: pl = tytuł, en = adres https.',
-  '- Tekst (h): czytanka, wprowadzenie albo wyjaśnienie. pl = nagłówek (może być pusty), en = tekst w prostym Markdown (pogrubienie, listy, nagłówki, tabele), nowa linia jako \\n.',
-  '- Własne zadanie w HTML (też h): en zaczyna się od znacznika, cały kod w jednej linii, bez tabulatorów i bez komentarzy //. Może mieć <style> i <script>, działa w osobnej ramce. Używaj kolorów i czcionek karty: var(--solid), var(--ink), var(--tint), var(--line-2), var(--ok), var(--bad), var(--font-display). Przyciski i pola mają już gotowy wygląd. Sięgaj po nie, gdy żaden gotowy typ nie pasuje do pomysłu.',
-  '- distractors: słowa-pułapki oddzielone " | " (Matching, Quiz, Sentence Unscramble, Gap Fill).',
-  '- note: notatka, nowa linia jako \\n, wolno użyć **pogrubienia**. Bez tabulatorów w środku komórek.',
-  '- media (kolumna opcjonalna): adres https obrazka, nagrania mp3, filmu mp4 albo YouTube. Kilka oddzielaj " | ". Nagranie do całej sekcji (listening) podaj w linii #media⇥tag⇥adres, a obrazek do odpowiedzi albo notatki dopisz na jej końcu jako ![adres]. Gdy nauczyciel chce sam wstawić obrazek, zostaw puste pl (w Zdrapkach i Matching może być też puste en). Gdy dostaniesz dane z tą kolumną, przepisz jej wartości bez zmian.',
-  '- comment: w danych, które dostajesz, to komentarze ucznia i jego odpowiedzi, np. „(q) dlaczego nie ship?” (q = tag zadania). Wykorzystaj je przy układaniu nowej karty, ale samej kolumny nie przepisuj. To samo dotyczy linii #comment.',
-  '- Tłumaczenia mają być w pełni poprawne i naturalne.',
-  '',
-  'BUDOWA KARTY',
-  '- Karta to ciąg, nie zbiór osobnych zadań. Nowy materiał pojawia się wcześnie w prostym zadaniu (Zdrapki, Matching, Quiz), a późniejsze sekcje wracają do niego w trudniejszej formie (Gap Fill, Correct the Mistake, Translate, Writing). Uczeń ma sobie przypominać, a nie widzieć te same pozycje jeszcze raz w tej samej formie.',
-  '- Nie musisz powtarzać wszystkiego. Wróć do dobrej części pozycji, najpierw do najbardziej przydatnych i najtrudniejszych. Bywa też dobrze, gdy jeden blok (np. zestaw zwrotów) przewija się przez całą kartę.',
-  '- Trudność rośnie: rozgrzewka i rozpoznawanie, potem przypominanie, potem użycie w kontekście, na końcu własna wypowiedź. W sekcji też od łatwiejszych do trudniejszych.',
-  '- Matching: 4 pary (najwyżej 5) i 1 dystraktor na sekcję. Więcej par daje za dużo opcji naraz. Gdy par jest więcej, zrób drugą sekcję (m2) i oddziel ją w #order innym zadaniem, żeby nie było Matching po Matching.',
-  '- Unikaj dwóch sekcji tego samego typu obok siebie.',
-  '',
-  'WARIANTY ZADAŃ',
-  'Typy nie są ograniczone do par polski-angielski. Przynajmniej jedna sekcja na karcie (nie każda) powinna być niestandardowym wariantem, jeśli pasuje do tematu. Wariant zawsze dostaje własną instrukcję w #section, bo domyślna mówi o tłumaczeniu.',
-  '- Quiz (q): prawda/fałsz (pl = zdanie, en = "True | False", karta pokazuje wtedy dwa duże przyciski); znajdź słowo, które nie pasuje (pl = pytanie, en = "nie pasujące | pasujące | pasujące | pasujące"); wybierz poprawną formę albo kolokację; reakcja na sytuację; definicja do słowa. Pierwsza opcja w en jest poprawna, karta sama je miesza.',
-  '- Matching (m): sytuacja i reakcja ("Ktoś kicha." / "Bless you!"); początek i koniec kolokacji (make / a decision); słowo i definicja po angielsku; pytanie i odpowiedź; słowo i przeciwieństwo; phrasal verb i synonim. Prawa kolumna ma przycisk wymowy, więc trzymaj tam angielski.',
-  '- Zdrapki (c): pytanie do rozmowy i przykładowa odpowiedź; definicja i słowo; formy czasownika (go / went, gone); powiedz inaczej (prostsze zdanie i bardziej naturalne).',
-  '- Word Scramble (s) i Sentence Unscramble (u): pl nie musi być tłumaczeniem, może być definicją, pytaniem albo emoji (u: pl = pytanie, en = odpowiedź do ułożenia).',
-  '- Gap Fill (g): kolokacje, przyimki, słowotwórstwo (w pl słowo bazowe, np. HAPPY, w en luka na happiness). W Gap Fill, Correct the Mistake i Translate karta stawia przy pl polską flagę (w Gap Fill i Correct the Mistake jako zakrytą podpowiedź), więc tam pl zostaw po polsku.',
-  '- Categorize (k): nie tylko znaczenie, też gramatyka (+ to / + -ing), wymowa końcówki -ed, make czy do, formalne czy potoczne.',
-  '',
-  'NOTATKI',
-  '- Uczeń widzi notatkę dopiero PO rozwiązaniu pozycji (w Matching po połączeniu pary, w Categorize po ułożeniu wszystkich słów, w Zdrapkach po zdrapaniu). Notatka trafia też do szybkiej powtórki.',
-  '- Dlatego notatka NIGDY nie zawiera polecenia ani podpowiedzi do zadania. Polecenia idą do instrukcji w #section.',
-  '- Notatka nie powtarza tłumaczenia ani odpowiedzi.',
-  '- W Categorize notatka w wierszu dotyczy całej kategorii. Uwagę o całym zadaniu wpisz w linii #note.',
-  '- Dozwolone są dwa rodzaje notatek, każda krótka (1-2 zdania):',
-  '   a) informacja, która coś wnosi po rozwiązaniu: reguła, wyjątek, kolokacja, różnica znaczeń, fałszywy przyjaciel. Tylko tam, gdzie naprawdę jest potrzebna.',
-  '   b) pytanie do rozmowy po angielsku, nawiązujące do pozycji. Zaczynaj je od "💬 ". Najwyżej jedno na sekcję i nie w każdej sekcji.',
-  '',
-  'PRZYKŁAD (⇥ oznacza tabulator)',
-  '#title⇥Food and drinks',
-  '#section⇥g⇥Present Simple⇥Uzupełnij zdania czasownikami w Present Simple.',
-  '#order⇥c, m, g',
-  'pl⇥en⇥tasks⇥distractors⇥note',
-  '🍎 jabłko⇥apple⇥c',
-  'chleb⇥bread⇥m⇥brad | bred',
-  'Ona pije kawę rano.⇥She {drinks} coffee in the morning.⇥g⇥⇥**3. osoba** liczby pojedynczej: końcówka -s.'
-].join('\n');
-
+/* Obrazki przykladu to linki do ikon OpenMoji: dzialaja bez wklejania plikow. */
+const OM = code => 'https://cdn.jsdelivr.net/npm/openmoji@17.0.0/color/svg/' + code + '.svg';
 const EXAMPLE_TSV = [
   '#title\t🍣 Food and drinks',
-  '#subtitle\tUnit 5 · Przykładowa karta',
+  '#subtitle\tPrzykładowa karta: każdy typ zadania w jednym miejscu',
   '#section\tc\tSłówka na rozgrzewkę',
-  '#section\tc2\tPytania\tOdpowiedz pełnym zdaniem, zanim zdrapiesz.',
+  '#frame\tc\t1:1',
+  '#hide\tm',
+  '#deco\tc\t<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 80"><ellipse cx="70" cy="68" rx="64" ry="9" fill="#e7ecf5"/><rect x="18" y="36" width="50" height="28" rx="10" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/><rect x="15" y="25" width="56" height="16" rx="8" fill="#ff8a5b" stroke="#2b2d42" stroke-width="2.5"/><path d="M25 29l7 8M38 29l7 8M51 29l7 8" stroke="#ffc9b0" stroke-width="2.5" stroke-linecap="round"/><rect x="37" y="23" width="12" height="41" rx="2" fill="#2f3e46"/><circle cx="100" cy="47" r="18" fill="#2f3e46" stroke="#2b2d42" stroke-width="2.5"/><circle cx="100" cy="47" r="12" fill="#fff"/><circle cx="100" cy="47" r="5.5" fill="#ff8a5b"/><path d="M78 10l56 24M74 17l58 22" stroke="#c08552" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  '#note\tm\tKolokacje ucz się w całości: **a cup of** coffee, **a slice of** bread.',
   '#section\tg\tPresent Simple\tUzupełnij zdania czasownikami w Present Simple.',
   '#section\tk\tCountable or uncountable?',
-  '#note\tm\tZwierzęta w liczbie mnogiej zwykle dostają **-s**: cats, dogs.',
-  '#deco\tc\t<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 80"><ellipse cx="70" cy="68" rx="64" ry="9" fill="#e7ecf5"/><rect x="18" y="36" width="50" height="28" rx="10" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/><rect x="15" y="25" width="56" height="16" rx="8" fill="#ff8a5b" stroke="#2b2d42" stroke-width="2.5"/><path d="M25 29l7 8M38 29l7 8M51 29l7 8" stroke="#ffc9b0" stroke-width="2.5" stroke-linecap="round"/><rect x="37" y="23" width="12" height="41" rx="2" fill="#2f3e46"/><circle cx="100" cy="47" r="18" fill="#2f3e46" stroke="#2b2d42" stroke-width="2.5"/><circle cx="100" cy="47" r="12" fill="#fff"/><circle cx="100" cy="47" r="5.5" fill="#ff8a5b"/><path d="M78 10l56 24M74 17l58 22" stroke="#c08552" stroke-width="3.5" stroke-linecap="round"/></svg>',
   '#section\th\t☕ At the café',
-  '#order\tc, m, s, q, u, g, e, k, t, h, c2, w, l',
-  'pl\ten\ttasks\tdistractors\tnote',
-  '☀️ słońce\tsun\tc\t\t',
-  '🌙 księżyc\tmoon\tc\t\t**a full moon** = pełnia',
-  'Smacznego!\tEnjoy your meal!\tc\t\t',
-  '🍎\tapple\tc\t\t',
-  'kot\tcat\tm\t\t**a cat person** = ktoś, kto woli koty.',
-  'pies\tdog\tm\t\t',
-  'ryba\tfish\tm\tfishing | finish\t**fish** w liczbie mnogiej zwykle też fish.',
-  'dziękuję\tthank you\ts\t\t',
-  'przepraszam\tsorry\ts\t\t',
-  'statek\tship | sheep | shop | chip\tq\t\t',
-  'jabłko\tapple\tq\t\t',
-  'lato\tsummer\tq\t\t',
-  'zima\twinter\tq\t\t',
-  'Lubię uczyć się angielskiego.\tI like learning English.\tu\t\t',
-  'Gdzie jest najbliższa stacja?\tWhere is the nearest station?\tu\ttrain | bus\t',
-  'Idę do szkoły o ósmej.\tI {go} to school at eight.\tg\t\t',
-  'Ona pije kawę każdego ranka.\tShe {drinks} coffee every morning.\tg\tdrink | drank\t**3. osoba** liczby pojedynczej: końcówka -s.\\n\\n💬 What do you usually drink in the morning?',
-  'Ona tego nie lubi.\tShe {don\'t/doesn\'t} like it.\te\t\t',
-  'Mam dwa koty.\tI have two {cat/cats}.\te\t\t',
-  'Countable\tapple, chair, idea\tk\t\tMożna je policzyć: **an** apple, **two** chairs.',
-  'Uncountable\twater, advice, money\tk\t\tBez a/an i bez liczby mnogiej: **some** advice.',
-  'Do zobaczenia jutro.\tSee you tomorrow.\tt\t\t',
-  'Co lubisz robić w wolnym czasie?\tI like reading books and listening to music.\tc2\t\t',
-  'Tom’s Saturday\tTom goes to a small café every Saturday. He usually has **a cup of coffee** and **a cheese sandwich**.\\nToday he is very hungry, but he only has £8.\th\t\t',
-  'Co zamówisz za £8?\t<p style="margin:0 0 .8em">Kliknij, co wybierasz, i powiedz kelnerowi po angielsku całe zdanie. Potem sprawdź.</p><div id="menu" style="display:flex;flex-wrap:wrap;gap:.5em"></div><p><button id="go" style="background:var(--solid);color:#fff">Sprawdź</button></p><p id="out" style="margin:0;min-height:1.6em;font-weight:600"></p><script>var out=document.getElementById("out"),picked=[];[["kawa","a coffee",3],["herbata","a tea",2],["kanapka z serem","a cheese sandwich",4],["zupa","a bowl of soup",5],["szarlotka","a piece of apple pie",3]].forEach(function(x){var b=document.createElement("button");b.textContent=x[0]+" £"+x[2];b.onclick=function(){var i=picked.indexOf(x);if(i<0)picked.push(x);else picked.splice(i,1);b.style.background=i<0?"var(--solid)":"";b.style.color=i<0?"#fff":"";out.textContent=""};document.getElementById("menu").appendChild(b)});document.getElementById("go").onclick=function(){var w=picked.map(function(x){return x[1]}),sum=picked.reduce(function(a,x){return a+x[2]},0),last=w.pop();out.textContent=!last?"Najpierw coś wybierz.":sum>8?"That’s £"+sum+". Too expensive!":"I’d like "+(w.length?w.join(", ")+" and ":"")+last+", please. (£"+sum+")"}<\/script>\th\t\t',
-  'Opisz swój idealny dzień.\tDescribe your perfect day in 5-8 sentences.\tw\t\t',
-  'British Council: gramatyka\thttps://learnenglish.britishcouncil.org/grammar\tl\t\t'
+  '#section\tc2\tPytania\tOdpowiedz pełnym zdaniem, zanim zdrapiesz.',
+  '#order\tc, o, m, p, s, q, u, g, e, k, t, h, c2, w, l',
+  'pl\ten\ttasks\tdistractors\tnote\tmedia',
+  'Smacznego!\tEnjoy your meal!\tc\t\t\t',
+  '🍋 cytryna\ta lemon\tc\t\t**sour** = kwaśny\t',
+  '\ta pancake\tc\t\t\t' + OM('1F95E'),
+  '\tan apple\to\t' + OM('1F350') + '\t\t' + OM('1F34E'),
+  '\tcheese\to\t\t\t' + OM('1F9C0'),
+  '\tbread\to\t\t\t' + OM('1F35E'),
+  '\ta carrot\to\t\t\t' + OM('1F955'),
+  'filiżanka kawy\ta cup of coffee\tm\t\t**a mug of coffee** = kubek kawy\t',
+  'kromka chleba\ta slice of bread\tm\t\t\t',
+  'kawałek ciasta\ta piece of cake\tm\ta peace of cake\t**a piece of cake** to też „bułka z masłem”: coś bardzo łatwego.\t',
+  '\ta cup of coffee\tp\ta glass of juice\t\t' + OM('2615'),
+  '\ta piece of cake\tp\t\t\t' + OM('1F370'),
+  '\ta bowl of soup\tp\t\t\t' + OM('1F372'),
+  '\ta glass of milk\tp\t\t\t' + OM('1F95B'),
+  'cukier\tsugar\ts\t\t\t',
+  'widelec\tfork\ts\t\t\t',
+  'deser\tdessert | desert | dessart\tq\t\t**desert** z jednym s to pustynia.\t',
+  'kelner\twaiter\tq\t\t\t',
+  'rachunek\tthe bill\tq\t\t\t',
+  'Czy mogę prosić o rachunek?\tCan I have the bill, please?\tu\tfor\t\t',
+  'Zwykle jem śniadanie o siódmej.\tI usually have breakfast at seven.\tu\t\t\t',
+  'Ona pije kawę każdego ranka.\tShe {drinks} coffee every morning.\tg\tdrink | drank\t**3. osoba** liczby pojedynczej: końcówka -s.\\n\\n💬 What do you usually drink in the morning?\t',
+  'Oni nie jedzą mięsa.\tThey {don\'t eat} meat.\tg\t\t\t',
+  'Ona tego nie lubi.\tShe {don\'t/doesn\'t} like it.\te\t\t\t',
+  'Poproszę dwie kawy.\tTwo {coffee/coffees}, please.\te\t\tW kawiarni **a coffee, two coffees** znaczy filiżanki kawy.\t',
+  'Countable\tapple, egg, sandwich\tk\t\tMożna je policzyć: **an** apple, **two** eggs.\t',
+  'Uncountable\twater, bread, rice\tk\t\tBez a/an i bez liczby mnogiej: **some** bread.\t',
+  'Czy to jest wegetariańskie?\tIs it vegetarian?\tt\t\t\t',
+  'Tom’s Saturday\tTom goes to a small café every Saturday. He usually has **a cup of coffee** and **a cheese sandwich**.\\nToday he is very hungry, but he only has £8.\th\t\t\t',
+  'Co zamówisz za £8?\t<p style="margin:0 0 .8em">Kliknij, co wybierasz, i powiedz kelnerowi po angielsku całe zdanie. Potem sprawdź.</p><div id="menu" style="display:flex;flex-wrap:wrap;gap:.5em"></div><p><button id="go" style="background:var(--solid);color:#fff">Sprawdź</button></p><p id="out" style="margin:0;min-height:1.6em;font-weight:600"></p><script>var out=document.getElementById("out"),picked=[];[["kawa","a coffee",3],["herbata","a tea",2],["kanapka z serem","a cheese sandwich",4],["zupa","a bowl of soup",5],["szarlotka","a piece of apple pie",3]].forEach(function(x){var b=document.createElement("button");b.textContent=x[0]+" £"+x[2];b.onclick=function(){var i=picked.indexOf(x);if(i<0)picked.push(x);else picked.splice(i,1);b.style.background=i<0?"var(--solid)":"";b.style.color=i<0?"#fff":"";out.textContent=""};document.getElementById("menu").appendChild(b)});document.getElementById("go").onclick=function(){var w=picked.map(function(x){return x[1]}),sum=picked.reduce(function(a,x){return a+x[2]},0),last=w.pop();out.textContent=!last?"Najpierw coś wybierz.":sum>8?"That’s £"+sum+". Too expensive!":"I’d like "+(w.length?w.join(", ")+" and ":"")+last+", please. (£"+sum+")"}<\/script>\th\t\t\t',
+  'Co lubisz jeść na śniadanie?\tI usually have toast and a cup of tea.\tc2\t\t\t',
+  'Opisz swoje ulubione danie.\tDescribe your favourite dish in 5-8 sentences.\tw\t\t\t',
+  'British Council: gramatyka\thttps://learnenglish.britishcouncil.org/grammar\tl\t\t\t'
 ].join('\n');
 
 /* ---------- Male narzedzia ---------- */
@@ -5712,7 +6076,7 @@ function theme(accent) {
     tint2: mix('#ffffff', accent, 0.14),
     line: mix('#ffffff', accent, 0.18),
     line2: mix('#ffffff', accent, 0.3),
-    dash: mix('#ffffff', solid, 0.62),
+    dash: mix('#ffffff', solid, 0.85),
     cover: mix('#ffffff', accent, 0.42)
   };
 }
@@ -5841,6 +6205,8 @@ function secConf(key) {
     media: m.media || (o.img && o.img.url ? [imgEntry(o.img)] : []),
     deco: (o.deco || '').trim() || m.deco || '',
     note: m.note || '',
+    frame: m.frame || '',
+    hide: o.hide != null ? o.hide : !!m.hide,
     flagPL: o.flagPL !== false,
     flagEN: o.flagEN !== false
   };
@@ -5904,7 +6270,7 @@ function renderStatus() {
   box.className = 'status';
   box.innerHTML = '';
   if (!S.text.trim()) {
-    box.textContent = 'Wklej dane albo wczytaj przykład. Instrukcję dla AI skopiujesz przyciskiem powyżej.';
+    box.textContent = 'Wklej dane albo wczytaj przykład. Dane przygotujesz z AI według pliku „Instrukcja dla AI.md”.';
     return;
   }
   if (DOC.error) {
@@ -5920,7 +6286,10 @@ function renderStatus() {
   const miss = missingMedia();
   const spots = DOC.rows.filter(r => r.tasks.some(k => !['text', 'links', 'writing'].includes(keyBase(k))) && ((!r.pl && !r.media[0]) || (!r.en && !r.ans.media[0]))).length;
   if (spots) warns.unshift('Puste miejsca na obrazki: ' + spots + '. Wstawisz je na karcie, w trybie edycji.');
-  if (miss.length) warns.unshift('TSV to sam tekst, bez obrazków i nagrań. Kliknij „Wczytaj plik” i wybierz kartę HTML, w której są. Brakuje: ' + miss.join(', ') + '.');
+  /* TSV zawiera tylko nazwy plikow. Same pliki sa w karcie HTML albo w folderze. */
+  if (miss.length) box.appendChild(h('div', { class: 'miss' }, h('span', { text: 'Brakuje plików: ' + miss.join(', ') + '. TSV zawiera tylko ich nazwy.' }),
+    h('button', { type: 'button', class: 'btn', text: 'Weź z karty HTML', onclick: () => el('mediaIn').click() }),
+    h('button', { type: 'button', class: 'btn', text: 'Weź z folderu', onclick: () => el('dirIn').click() })));
   if (warns.length) box.appendChild(h('ul', { class: 'warn' }, warns.slice(0, 8).map(w => h('li', { text: w })), warns.length > 8 ? h('li', { text: 'i ' + (warns.length - 8) + ' więcej' }) : null));
 }
 function plural(n, one, few, many) {
@@ -5999,13 +6368,17 @@ function makeSecRow(key) {
       base === 'writing' ? checkbox(sec(key).flagEN !== false, on => { sec(key).flagEN = on; persist(); }, 'Flaga EN przy poleceniu po angielsku') : null);
     fields.push(h('div', { class: 'f-row' }, h('span', { class: 'label', text: 'Flagi' }), flags));
   }
-  if (base === 'quiz') {
+  if (base === 'matching') {
+    fields.push(h('div', { class: 'f-row' }, h('span', { class: 'label', text: 'Trudniej' }),
+      h('div', { style: 'padding-top:.45rem' }, checkbox(secConf(key).hide, on => { sec(key).hide = on; persist(); }, 'Ukryj część słów w prawej kolumnie'))));
+  }
+  if (base === 'quiz' || base === 'pick') {
     const seg = h('div', { class: 'seg' }, [3, 4, 5, 6].map(n => h('button', { type: 'button', 'data-n': n, text: String(n) })));
     const paint = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('is-sel', +b.dataset.n === S.quizOptions));
     seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.quizOptions = +b.dataset.n; paint(); persist(); });
     paint();
     fields.push(h('div', { class: 'f-row' }, h('span', { class: 'label', text: 'Liczba odpowiedzi' }),
-      h('div', null, seg, h('p', { class: 'hint', style: 'margin-top:.35rem', text: 'Dotyczy wszystkich quizów. Pytania z własnymi opcjami (ship | sheep) mają tyle opcji, ile wpisano.' }))));
+      h('div', null, seg, h('p', { class: 'hint', style: 'margin-top:.35rem', text: 'Dotyczy wszystkich quizów i sekcji Wybierz obrazek. Pytania z własnymi opcjami (ship | sheep) mają tyle opcji, ile wpisano.' }))));
   }
   r.details = h('div', { class: 'srow-details', hidden: !OPEN.has(key) }, fields);
 
@@ -6162,7 +6535,7 @@ function buildWorksheet() {
   const keys = ORDER.filter(k => secConf(k).on);
   const sections = keys.map(k => {
     const c = secConf(k);
-    return { key: k, type: keyBase(k), title: c.title, showEmoji: c.showEmoji, instr: c.instr, media: c.media, deco: cleanSvg(c.deco), note: c.note, flagPL: c.flagPL, flagEN: c.flagEN, rows: AVAIL[k] };
+    return { key: k, type: keyBase(k), title: c.title, showEmoji: c.showEmoji, instr: c.instr, media: c.media, deco: cleanSvg(c.deco), note: c.note, frame: c.frame, hide: c.hide, flagPL: c.flagPL, flagEN: c.flagEN, rows: AVAIL[k] };
   });
   const title = el('title').value.trim() || DOC.title || 'Vocabulary Practice';
   const subtitle = el('subtitle').value.trim();
@@ -6241,7 +6614,6 @@ function fileName() {
 /* ---------- Zdarzenia ---------- */
 function bind() {
   el('ver').textContent = 'v' + WS_VERSION;
-  el('aiPrompt').innerHTML = ICO.copy + '<span>Kopiuj instrukcję dla AI</span>';
   el('title').value = S.title;
   el('subtitle').value = S.subtitle;
   el('data').value = S.text;
@@ -6258,11 +6630,12 @@ function bind() {
   el('subtitle').addEventListener('input', () => { S.subtitle = el('subtitle').value; persist(); });
 
   const load = (text, what) => {
-    if (S.text.trim() && !confirm('Zastąpić obecne dane ' + what + '?')) return;
+    if (S.text.trim() && !confirm('Zastąpić obecne dane ' + what + '?')) return false;
     S.sec = {}; S.order = []; S.reordered = false; S.metaSig = '';
     Object.keys(ROW_EL).forEach(k => { ROW_EL[k].root.remove(); delete ROW_EL[k]; });
     el('data').value = text;
     onData();
+    return true;
   };
   el('exTsv').addEventListener('click', () => load(EXAMPLE_TSV, 'przykładem'));
   el('loadFile').addEventListener('click', () => el('fileIn').click());
@@ -6281,19 +6654,48 @@ function bind() {
     d.setSelectionRange(at, at + v.en.length);
     d.scrollTop = d.scrollHeight;
   });
+  /* Dane karty HTML albo null, gdy to zwykly plik tekstowy. */
+  const cardOf = (name, t) => {
+    const a = /\.html?$/i.test(name) ? t.indexOf('window.WS_DATA = ') : -1;
+    return a < 0 ? null : JSON.parse(t.slice(a + 17, t.indexOf(';<\/script>', a)));
+  };
+  const gotFiles = (n, where) => { onData(); toast(n ? 'Dodano pliki ' + where + ': ' + n : 'Nie ma tam brakujących plików'); };
   el('fileIn').addEventListener('change', e => {
     const f = e.target.files[0];
     if (!f) return;
     f.text().then(t => {
-      const a = /\.html?$/i.test(f.name) ? t.indexOf('window.WS_DATA = ') : -1;
-      if (a < 0) { load(t.replace(/^\uFEFF/, ''), 'plikiem „' + f.name + '”'); return; }
-      /* Gotowa karta: gdy obecnym danym brakuje jej plikow, bierzemy same pliki, inaczej cala karte. */
-      const d = JSON.parse(t.slice(a + 17, t.indexOf(';<\/script>', a)));
-      const only = missingMedia().some(n => (d.media || {})[n]);
-      Object.assign(MEDIA, d.media);
-      if (only) { onData(); toast('Dodano pliki z karty'); } else load(tsvLines(d).join('\n'), 'kartą „' + f.name + '”');
+      const d = cardOf(f.name, t);
+      if (!d) { load(t.replace(/^\uFEFF/, ''), 'plikiem „' + f.name + '”'); return; }
+      const keep = Object.assign({}, MEDIA);
+      Object.assign(MEDIA, d.media);   // przed load: dane od razu widza swoje pliki
+      if (!load(tsvLines(d).join('\n'), 'kartą „' + f.name + '”')) MEDIA = keep;
     }).catch(() => alert('Nie udało się odczytać pliku.'));
     e.target.value = '';
+  });
+  el('mediaIn').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    f.text().then(t => {
+      const d = cardOf(f.name, t), miss = missingMedia().filter(x => ((d || {}).media || {})[x]);
+      miss.forEach(x => { MEDIA[x] = d.media[x]; });
+      gotFiles(miss.length, 'z karty');
+    }).catch(() => alert('Nie udało się odczytać pliku.'));
+    e.target.value = '';
+  });
+  /* Folder z obrazkami: bierzemy tylko te pliki, ktorych nazwy sa w danych. */
+  el('dirIn').addEventListener('change', async e => {
+    const want = new Map(missingMedia().map(n => [n.split('/').pop().toLowerCase(), n]));
+    let n = 0;
+    const big = [];
+    for (const f of Array.from(e.target.files)) {
+      const name = want.get(f.name.toLowerCase());
+      if (!name) continue;
+      if (f.size > FILE_MAX) { big.push(f.name); continue; }   // film za duzy, zeby wbudowac go w karte
+      try { MEDIA[name] = await fileData(f); n++; } catch (x) { /* pomijamy */ }
+    }
+    e.target.value = '';
+    gotFiles(n, 'z folderu');
+    if (big.length) alert('Za duże, żeby wbudować w kartę (ponad 30 MB): ' + big.join(', ') + '. Trzymaj je w tym samym folderze co karta.');
   });
   el('styleAccent').addEventListener('change', e => { S.styleAccent = e.target.checked; syncLook(); persist(); });
   el('clearData').addEventListener('click', () => {
@@ -6303,11 +6705,6 @@ function bind() {
     Object.keys(ROW_EL).forEach(k => { ROW_EL[k].root.remove(); delete ROW_EL[k]; });
     onData();
     el('data').focus();
-  });
-  el('aiPrompt').addEventListener('click', () => {
-    const done = () => toast('Instrukcja dla AI skopiowana');
-    if (navigator.clipboard) navigator.clipboard.writeText(AI_PROMPT).then(done).catch(() => prompt('Skopiuj instrukcję:', AI_PROMPT));
-    else prompt('Skopiuj instrukcję:', AI_PROMPT);
   });
 
   el('allOn').addEventListener('click', () => {
