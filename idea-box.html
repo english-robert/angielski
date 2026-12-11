@@ -13,10 +13,14 @@
   --bd:#97b2d6;--r-xs:12px;--r-s:15px;--r-m:20px;--r-l:26px;--r-xl:32px;
   --lift-xs:4px;--lift-s:6px;--lift-m:8px;--lift-l:12px;--lift-xl:16px;
   --dots:radial-gradient(rgba(255,255,255,.2) 2.4px,transparent 3px);
+  /* 1vh i 1vw w pikselach strony: przy „Dopasuj do ekranu” (--zv = powiększenie) nie są skalowane drugi raz */
+  --vh:calc(1vh / var(--zv,1));--vw:calc(1vw / var(--zv,1));
   color-scheme:light}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{min-height:100vh;color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif}
+/* body jest kontenerem: układ na wąskie ekrany (@container niżej) zależy od szerokości strony, a nie okna,
+   więc działa też przy „Dopasuj do ekranu”, gdzie strona jest powiększona */
+body{container-type:inline-size;min-height:calc(100 * var(--vh));color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif}
 /* jeden język wyglądu w całym narzędziu (jak na planszy): płaskie tło, białe powierzchnie z cienkim obramowaniem,
    twardy cień pod kafelkami planszy i przyciskami 3D, cienkie obramowanie na reszcie, kolor niesie informację */
 /* krój tytułowy: logo, nagłówki i duże napisy na kartach */
@@ -29,9 +33,11 @@ body.lock{overflow:hidden}
 
 /* ---------- nagłówek ---------- */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;margin-bottom:1.6rem}
-h1{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:800;line-height:1}
+h1{font-size:clamp(1.8rem,calc(3 * var(--vw)),2.4rem);font-weight:800;line-height:1}
 /* przycisk dźwięku */
-.snd{justify-self:end;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink)}
+.top-r{justify-self:end;display:flex;gap:.6rem}
+#fit[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.snd{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink)}
 .snd svg{width:28px;height:28px}
 .snd .s-off,.snd.mute .s-on{display:none}
 .snd.mute .s-off{display:block}
@@ -128,7 +134,7 @@ button:disabled{opacity:.6;cursor:default;transform:none}
 .res.has{cursor:pointer}
 .res.new b{animation:epop .6s cubic-bezier(.2,1.5,.4,1)}
 .res small,.res em{font-size:1rem;font-weight:600;font-style:normal;opacity:.85}
-.res b{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:800;line-height:1.05;margin-top:.35rem}
+.res b{font-size:clamp(2rem,calc(4.6 * var(--vw)),3.1rem);font-weight:800;line-height:1.05;margin-top:.35rem}
 .res em{margin-top:.6rem}
 
 /* ---------- plansza ---------- */
@@ -153,8 +159,8 @@ button:disabled{opacity:.6;cursor:default;transform:none}
 .exnote svg,.c-end svg,.c-expr svg,.c-why svg,.cx svg,.c-easy svg{flex:none;width:30px;height:30px}
 .exnote b,.c-end b,.c-expr b,.c-why b,.cx b,.c-easy b{font-weight:700}
 .c-end,.c-expr,.cx{background:var(--l)}
-.c-end,.c-expr{color:var(--d);font-size:clamp(1.15rem,1.8vw,1.4rem);font-weight:600}
-.c-why,.cx{align-items:flex-start;font-size:clamp(1.1rem,1.6vw,1.25rem)}
+.c-end,.c-expr{color:var(--d);font-size:clamp(1.15rem,calc(1.8 * var(--vw)),1.4rem);font-weight:600}
+.c-why,.cx{align-items:flex-start;font-size:clamp(1.1rem,calc(1.6 * var(--vw)),1.25rem)}
 .c-why svg,.cx svg,.v .k svg{color:var(--c)}
 .c-why b,.cx b{color:var(--d)}
 .exnote{color:var(--ink);text-align:left;font-size:1.25rem;line-height:1.25}
@@ -173,7 +179,7 @@ button:disabled{opacity:.6;cursor:default;transform:none}
 
 /* ---------- metody i strony ---------- */
 .methods{display:none;margin-top:2.8rem}
-.m-title{text-align:center;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:800;line-height:1.05;margin-bottom:1.4rem}
+.m-title{text-align:center;font-size:clamp(2.2rem,calc(5 * var(--vw)),3.4rem);font-weight:800;line-height:1.05;margin-bottom:1.4rem}
 /* tytuły wszystkich zakładek: wyśrodkowane, granatowe; kolorowe słowo ma tylko „Schemat lekcji” */
 .sch-title span{color:#7048e8}
 /* nagłówek z przyciskami: tytuł na środku, przyciski przy prawej krawędzi */
@@ -191,7 +197,7 @@ button:disabled{opacity:.6;cursor:default;transform:none}
 .mf-ico svg{width:40px;height:40px}
 .mf-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
 .mf-txt small{font-size:1.05rem;font-weight:700;opacity:.85}
-.mf-txt b{font-size:clamp(1.7rem,3vw,2.3rem);font-weight:800;line-height:1.05}
+.mf-txt b{font-size:clamp(1.7rem,calc(3 * var(--vw)),2.3rem);font-weight:800;line-height:1.05}
 .mf-txt span{font-size:1.2rem;font-weight:600;opacity:.95}
 .mf-go{flex:none;width:34px;height:34px}
 /* „Co z tym robimy?”: pasek o stałej wysokości, więc nic nie skacze */
@@ -279,7 +285,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .prof-b svg{width:22px;height:22px}
 .prof-b:disabled{opacity:.4}
 .prof-sep{width:2px;align-self:stretch;margin:6px 2px;background:#b7e0c4}
-.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:calc(100vw - 2rem);transform:translateX(-50%);padding:.9rem 1.4rem;border-radius:var(--r-m);background:#12a150;color:#fff;font-size:1.15rem;font-weight:700;box-shadow:0 6px 0 #0b6b35;animation:epop .4s cubic-bezier(.2,1.4,.4,1)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:calc(calc(100 * var(--vw)) - 2rem);transform:translateX(-50%);padding:.9rem 1.4rem;border-radius:var(--r-m);background:#12a150;color:#fff;font-size:1.15rem;font-weight:700;box-shadow:0 6px 0 #0b6b35;animation:epop .4s cubic-bezier(.2,1.4,.4,1)}
 .toast.bad{background:var(--red);box-shadow:0 6px 0 var(--red-d)}
 .prof-edit{display:none;align-items:center;gap:6px}
 .prof.editing .prof-edit{display:flex}
@@ -296,60 +302,92 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .d-body{display:none;padding:0 1.3rem 1.3rem}
 .dopen .d-body{display:block}
 .d-body textarea{display:block;width:100%;min-height:220px;border:0;border-radius:var(--r-s);background:var(--soft);padding:1rem 1.1rem;font:inherit;font-size:1.15rem;line-height:1.45;color:var(--ink);resize:vertical;tab-size:6}
-.d-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.2rem;margin-top:.8rem}
-.d-hint{font-size:1.05rem;color:var(--muted);flex:1 1 320px}
-.d-acts{display:flex;flex-wrap:wrap;gap:.7rem}
-.e-card{--mask:linear-gradient(160deg,#000,transparent 50%);position:relative;overflow:hidden;min-height:min(46vh,420px);border-radius:var(--r-xl);padding:2.2rem 2.4rem;
+.d-hint{font-size:1.05rem;color:var(--muted)}
+/* arkusz Google: link i pobieranie */
+.d-sheet{display:flex;align-items:center;gap:.7rem;margin-top:.9rem;padding:6px 6px 6px 1rem;border-radius:var(--r-s);background:#e2f5e8;color:#0b5a2c}
+.d-sheet>svg{width:26px;height:26px;flex:none}
+.d-sheet input{flex:1;min-width:0;height:44px;padding:0 .9rem;border:0;border-radius:10px;background:#fff;font:inherit;font-size:1.05rem;color:var(--ink)}
+.d-sheet input:focus{outline:3px solid #12a150;outline-offset:1px}
+.app.em .d-sheet .d-btn{--sb:#12a150;white-space:nowrap}
+.d-sheet-hint{margin-top:.4rem}
+#shState{display:block;color:#0b5a2c}
+#shState[hidden]{display:none}
+/* pobieranie z arkusza nie wyszło: czerwona kropka na przycisku */
+.prof-b.bad,.p-btn.bad{position:relative}
+.prof-b.bad::after,.p-btn.bad::after{content:'';position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff}
+.spin svg{animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.e-card{--mask:linear-gradient(160deg,#000,transparent 50%);position:relative;overflow:hidden;min-height:min(calc(46 * var(--vh)),420px);border-radius:var(--r-xl);padding:2.2rem 2.4rem 5.2rem;
   background:var(--ec,var(--ink));color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.1rem;transition:background .7s ease}
 .e-card>*{position:relative}
 .e-kind{padding:.25rem .95rem;background:var(--glass)}
 .e-kind:empty{display:none}
 /* --ts: wielkość tekstu wyrażeń, ustawiana przyciskami A− i A+ */
-.e-main{font-size:calc(clamp(2.2rem,5vw,4rem)*var(--ts,1));font-weight:700;line-height:1.12;overflow-wrap:anywhere}
-.e-main.long{font-size:calc(clamp(1.7rem,3.4vw,2.7rem)*var(--ts,1))}
+.e-main{font-size:calc(clamp(2.2rem,calc(5 * var(--vw)),4rem)*var(--ts,1));font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+.e-main.long{font-size:calc(clamp(1.7rem,calc(3.4 * var(--vw)),2.7rem)*var(--ts,1))}
 .e-main.pop{animation:epop .55s cubic-bezier(.2,1.4,.4,1)}
 @keyframes epop{from{transform:scale(.6);opacity:0}}
-.e-trans{font-size:calc(clamp(1.4rem,2.6vw,2rem)*var(--ts,1));opacity:.95;overflow-wrap:anywhere}
-/* w zakładce Wyrażenia przyciski są płaskie, jak pozostałe elementy panelu */
-.app.em .go,.app.em .ico,.app.em .d-btn{box-shadow:none;margin-bottom:0}
-.app.em .go:active,.app.em .ico:active,.app.em .d-btn:active{transform:scale(.96)}
+.e-trans{font-size:calc(clamp(1.4rem,calc(2.6 * var(--vw)),2rem)*var(--ts,1));opacity:.95;overflow-wrap:anywhere}
+/* w zakładce Wyrażenia i w edycji stron przyciski są płaskie, jak pozostałe elementy panelu */
+.app.em .go,.app.em .ico,.app.em .d-btn,#links .d-btn{box-shadow:none;margin-bottom:0}
+.app.em .go:active,.app.em .ico:active,.app.em .d-btn:active,#links .d-btn:active{transform:scale(.96)}
 .e-count{display:flex;align-items:center;gap:.5rem;height:56px;padding:0 5px 0 .8rem;border-radius:var(--r-s);background:#fde4ee;color:#a61e4d;cursor:text}
 .e-count svg{width:28px;height:28px;flex:none}
 .e-count input{width:60px;height:46px;border:0;border-radius:11px;background:#fff;color:#8a1c46;font:inherit;font-size:1.35rem;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
 .e-count input::-webkit-inner-spin-button,.e-count input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .e-count input:focus{outline:3px solid #d6336c;outline-offset:1px}
 .e-card,.b-deck{margin-top:1rem}
-/* oznaczenia: gwiazdka, do powtórki (fiolet), opanowane (zieleń) */
+/* oznaczenia: gwiazdka, do powtórki (fiolet), prawie (pomarańcz), opanowane (zieleń) */
 .mk-box{display:flex;gap:4px;flex:none}
 .mk{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;color:#a9b8cc;transition:transform .15s,background .15s,color .15s}
 .mk svg{width:26px;height:26px}
 .mk-star.on{color:#f0b400}
 .mk-star.on svg{fill:currentColor}
-.mk-rev.on{background:#7048e8;color:#fff}
-.mk-ok.on{background:#12a150;color:#fff}
-.e-mk{position:absolute!important;top:1rem;right:1rem;z-index:1}
-.e-card .mk{background:var(--glass);color:rgba(255,255,255,.85)}
-.e-card .mk-star.on{color:var(--gold)}
-.e-card .mk-rev.on{background:#7048e8;color:#fff}
-.e-card .mk-ok.on{background:#12a150;color:#fff}
+.mk-star{--k:#e0a800}.mk-rev{--k:#7048e8}.mk-mid{--k:#e67700}.mk-ok{--k:#12a150}
+.mk.on:not(.mk-star){background:var(--k);color:#fff}
+/* oznaczenia na kartach: na dole pośrodku, w ciemniejszym pasku; niezaznaczone to białe ikony,
+   zaznaczone dostają łagodny, jasny odcień swojego koloru (gwiazdka się wypełnia) */
+.e-mk{position:absolute!important;bottom:1.1rem;left:50%;transform:translateX(-50%);z-index:1}
+.e-card .mk-box,.b-card .mk-box{padding:4px;border-radius:16px;background:rgba(0,0,0,.12)}
+.e-card .mk,.b-card .mk{color:rgba(255,255,255,.8)}
+.e-card .mk.on,.b-card .mk.on{background:color-mix(in srgb,var(--k) 22%,#fff);color:color-mix(in srgb,var(--k) 85%,#000)}
+.e-card .mk-star.on svg,.b-card .mk-star.on svg{fill:currentColor}
+.b-card-f{display:flex;justify-content:center}
+/* przycisk oznaczeń w wierszu: pokazuje obecny stan, a klik wysuwa obok pasek ikon */
+.b-acts{display:flex;align-items:center;gap:4px}
+.mk-dd,.rep-dd{position:relative}
+.mk-tg{display:flex;align-items:center;gap:4px;min-width:42px;height:42px;padding:0 4px;justify-content:center;border-radius:12px;color:#a9b8cc}
+.mk-tg svg{width:24px;height:24px}
+.mk-tg>span{display:grid;place-items:center;width:32px;height:32px;border-radius:9px}
+.mk-tg>span.on:not(.mk-star){background:var(--k);color:#fff}
+.mk-tg>.mk-star{color:#f0b400}
+.mk-tg>.mk-star svg{fill:currentColor}
+.mk-tg[aria-expanded=true]{color:var(--ink)}
+.b-del{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;color:#a9b8cc}
+.b-del:hover{background:#ffe3e3;color:var(--red)}
+.b-del svg{width:22px;height:22px}
+/* małe menu pod przyciskiem (albo nad nim, gdy brakuje miejsca na dole) */
+.pop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;padding:8px;border-radius:var(--r-m);background:#fff;border:2px solid var(--bd);box-shadow:0 6px 0 rgba(29,53,87,.12);font-size:1.1rem;line-height:1.4;text-align:left}
+.pop.up{top:auto;bottom:calc(100% + 8px)}
+/* pasek oznaczeń: wysuwa się w lewo od przycisku, w tym samym wierszu; każda ikona w kolorze swojego oznaczenia */
+.mk-pop{top:50%;right:calc(100% + 4px);padding:4px;border:0;border-radius:15px;box-shadow:none;transform:translateY(-50%)}
+.mk-pop.up{top:50%;bottom:auto}
+.mk-pop .mk:not(.on){color:var(--k);background:color-mix(in srgb,var(--k) 13%,#fff)}
+.mk-pop .mk-star.on{background:color-mix(in srgb,var(--k) 18%,#fff)}
 .e-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
-.e-pills .e-kind:empty{display:none}
+/* filtry: osobne kafelki z podpisem i liczbą, które zawijają się do nowego rzędu */
+.e-panel .seg3.e-chips{flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:0;background:none}
+.e-chips button{height:50px;background:var(--al);white-space:nowrap}
+.e-chips button.on{background:var(--a)}
+/* status: każda opcja w kolorze swojego oznaczenia */
 #eFrom{--a:var(--ink);--al:#e6ecf4;--ad:var(--ink)}
-#eFrom button{min-width:62px;justify-content:center}
-/* status: każda opcja w kolorze swojego oznaczenia (do powtórki fiolet, opanowane zieleń, gwiazdka żółć) */
-#eFrom [data-from=rev]{color:#5f3dc4}
-#eFrom [data-from=ok]{color:#0b7a3b}
-#eFrom [data-from=star]{color:#8a6500}
-#eFrom [data-from=noOk].on{background:var(--muted);color:#fff}
-#eFrom [data-from=rev].on{background:#7048e8;color:#fff}
-#eFrom [data-from=ok].on{background:#12a150;color:#fff}
-#eFrom [data-from=star].on{background:var(--gold);color:var(--ink)}
-#eCover button{width:54px;padding:0;justify-content:center}
-#eCover svg{width:26px;height:26px}
-/* rodzaje i tagi: osobne kafelki z odstępem, które zawijają się do nowego rzędu */
-#eFilter{flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:0;background:none}
-#eFilter button{height:50px;background:var(--al)}
-#eFilter button.on{background:var(--a)}
+#eFrom [data-from=noOk]{--a:var(--muted)}
+#eFrom [data-from=rev]{--a:#7048e8;--al:#ece6fd;--ad:#5f3dc4}
+#eFrom [data-from=mid]{--a:#e67700;--al:#fff0db;--ad:#a35200}
+#eFrom [data-from=ok]{--a:#12a150;--al:#e2f5e8;--ad:#0b7a3b}
+#eFrom [data-from=star]{--a:var(--gold);--al:#fff6d1;--ad:#8a6500}
+#eFrom [data-from=star].on{color:var(--ink)}
+#eFrom [data-from=hist]{--a:#d6336c;--al:#fde4ee;--ad:#a61e4d}
 .e-step{display:flex;flex-direction:column;gap:3px}
 .e-step button{width:34px;height:21px;display:grid;place-items:center;border-radius:7px;background:#fff;color:#a61e4d}
 .e-step button:hover{transform:none;background:#ffd0e1}
@@ -381,7 +419,9 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .e-panel .seg3 svg{width:22px;height:22px}
 .e-panel .seg3 small{color:inherit}
 #eView button{height:50px;padding:0 1.3rem;font-size:1.2rem}
-#eCover{--a:#0d8a7e;--al:#e0f3f0;--ad:#06564f}
+#eCover,#eDens{--a:#0d8a7e;--al:#e0f3f0;--ad:#06564f}
+/* filtry dotyczą losowania i przeglądu; historia pokazuje wszystko, co zostało wylosowane */
+.expr.v-hist .nh{display:none}
 /* kierunek: jeden przycisk, kliknięcie zamienia języki miejscami */
 .e-lang{display:flex;align-items:center;gap:.45rem;height:56px;padding:0 9px 0 1.1rem;border-radius:var(--r-s);background:#fdeadf;color:#8a2e09;font-size:1.15rem;font-weight:700}
 .e-lang svg{width:18px;height:18px}
@@ -402,11 +442,11 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 
 /* rozwijane menu lekcji */
 .dd{position:relative;max-width:100%}
-.dd-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:min(420px,calc(100vw - 2.5rem));padding:.75rem;border-radius:var(--r-m);background:#fff}
+.dd-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:20;width:min(420px,calc(calc(100 * var(--vw)) - 2.5rem));padding:.75rem;border-radius:var(--r-m);background:#fff}
 .dd-search{display:block;width:100%;height:46px;margin-bottom:.5rem;padding:0 1rem;border:0;border-radius:var(--r-s);background:var(--soft);font:inherit;font-size:1.08rem;color:var(--ink)}
 .dd-search:focus{outline:3px solid var(--focus);outline-offset:1px}
 .dd-top{padding-bottom:.4rem;margin-bottom:.4rem;border-bottom:2px solid var(--soft)}
-.dd-list{max-height:min(360px,50vh);overflow:auto;overscroll-behavior:contain}
+.dd-list{max-height:min(360px,calc(50 * var(--vh)));overflow:auto;overscroll-behavior:contain}
 .dd-item{display:flex;align-items:center;gap:.75rem;width:100%;padding:.55rem .7rem;border-radius:var(--r-xs);color:var(--ink);font-size:1.1rem;font-weight:600;text-align:left}
 .dd-item:hover{background:var(--soft)}
 .dd-item>span:nth-child(2){flex:1;min-width:0}
@@ -423,26 +463,26 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .expr:not(.v-draw) .e-browse{display:block}
 .expr:not(.v-draw) .d-only,.expr:not(.v-browse) .b-only,.expr:not(.v-hist) .h-only,.expr.v-browse .dh{display:none!important}
 .b-group+.b-group{margin-top:1.8rem}
-.b-les{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem;font-size:clamp(1.4rem,2.4vw,1.8rem);font-weight:800}
-.b-rows{border-radius:var(--r-m);overflow:hidden;background:#fff}
-.b-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:1.4rem;padding:1.05rem 1.2rem 1.05rem 1.5rem;font-size:calc(clamp(1.25rem,1.8vw,1.5rem)*var(--ts,1));line-height:1.4;overflow-wrap:anywhere}
+.b-les{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem;font-size:clamp(1.4rem,calc(2.4 * var(--vw)),1.8rem);font-weight:800}
+.b-rows{border-radius:var(--r-m);background:#fff}
+/* bez overflow:hidden, żeby menu oznaczeń mogło wystawać poza listę; zaokrąglone są skrajne wiersze */
+.b-row:first-child{border-radius:calc(var(--r-m) - 2px) calc(var(--r-m) - 2px) 0 0}
+.b-row:last-child{border-radius:0 0 calc(var(--r-m) - 2px) calc(var(--r-m) - 2px)}
+.b-row:only-child{border-radius:calc(var(--r-m) - 2px)}
+.b-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:1.4rem;padding:1.05rem 1.2rem 1.05rem 1.5rem;font-size:calc(clamp(1.25rem,calc(1.8 * var(--vw)),1.5rem)*var(--ts,1));line-height:1.4;overflow-wrap:anywhere}
 .b-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));gap:1.3rem}
 /* karty z wielokrotnego losowania: jak duża karta, tylko mniejsze (pełny kolor, kropki, biały tekst) */
-.b-card{--mask:linear-gradient(160deg,#000,transparent 55%);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.9rem;min-height:250px;padding:1.2rem 1.4rem 1.6rem;border-radius:var(--r-xl);background:var(--c);color:#fff}
+.b-card{--mask:linear-gradient(160deg,#000,transparent 55%);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.9rem;min-height:250px;padding:1.2rem 1.4rem 1.1rem;border-radius:var(--r-xl);background:var(--c);color:#fff}
 .b-card::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:var(--dots);background-size:22px 22px;-webkit-mask-image:var(--mask);mask-image:var(--mask)}
 .b-card>*{position:relative}
 .bc-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.7rem;text-align:center}
-.b-card .mk{background:var(--glass);color:rgba(255,255,255,.85)}
-.b-card .mk-star.on{color:var(--gold)}
-.b-card .mk-rev.on{background:#7048e8;color:#fff}
-.b-card .mk-ok.on{background:#12a150;color:#fff}
 .b-card .e-pills{flex:1;min-width:0;justify-content:flex-start}
 .b-card.b-in{animation:deal .6s cubic-bezier(.22,1.55,.45,1) backwards}
 @keyframes deal{0%{opacity:0;transform:translateY(-44px) scale(.5) rotate(-8deg)}45%{opacity:1}}
 .b-card-h{display:flex;align-items:center;gap:.75rem}
 .b-num{flex:none;width:46px;height:46px;border-radius:14px;background:#fff;color:var(--c);display:grid;place-items:center;font-size:1.45rem;font-weight:800;transform:rotate(-6deg)}
-.bc-main{font-size:calc(clamp(1.7rem,2.9vw,2.4rem)*var(--ts,1));font-weight:700;line-height:1.15;overflow-wrap:anywhere}
-.bc-ans{font-size:calc(clamp(1.4rem,2.3vw,1.9rem)*var(--ts,1));line-height:1.25;opacity:.95;overflow-wrap:anywhere}
+.bc-main{font-size:calc(clamp(1.7rem,calc(2.9 * var(--vw)),2.4rem)*var(--ts,1));font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.bc-ans{font-size:calc(clamp(1.4rem,calc(2.3 * var(--vw)),1.9rem)*var(--ts,1));line-height:1.25;opacity:.95;overflow-wrap:anywhere}
 .b-card .sc{--cover:rgba(255,255,255,.3);--cover-on:rgba(255,255,255,.62);--shown:#fff}
 
 .b-from{display:block;margin-top:.1rem;font-size:1.05rem;font-weight:600;color:var(--muted)}
@@ -458,6 +498,32 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 /* ---------- strony: grupy ---------- */
 .l-sub{margin:1.6rem 0 .8rem;font-size:1.35rem;font-weight:800;color:var(--muted)}
 .l-sub:first-child{margin-top:0}
+.l-sub a{display:inline-flex;align-items:center;gap:.45rem;color:inherit;text-decoration:none}
+.l-sub a:hover{color:var(--focus)}
+.l-sub svg{width:20px;height:20px}
+/* edycja stron: pasek z akcjami, formularz i kafelki z krzyżykiem */
+.l-bar,.l-form{margin-bottom:1.4rem;padding:1rem 1.2rem;border-radius:var(--r-m);background:#fff;border:2px solid var(--bd)}
+.l-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem}
+.l-bar p{flex:1 1 320px;font-size:1.1rem;color:var(--muted);line-height:1.4}
+.l-acts{display:flex;flex-wrap:wrap;gap:.6rem}
+#lSave{--sb:#12a150;--sd:#0b6b35}
+.l-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.2rem}
+.l-form label,.l-rate{display:flex;flex-direction:column;gap:.35rem;font-size:1.05rem;font-weight:700;color:var(--muted)}
+.l-form input{height:48px;padding:0 1rem;border:0;border-radius:var(--r-s);background:var(--soft);font:inherit;font-size:1.12rem;font-weight:600;color:var(--ink)}
+.l-form input:focus{outline:3px solid var(--focus);outline-offset:1px}
+.l-wide{grid-column:1/-1}
+.l-rate .seg3{align-self:flex-start;padding:5px}
+.l-rate .seg3 button{color:#b07d00}
+.l-rate .seg3 button.on{background:var(--gold);color:var(--ink)}
+.l-tw{position:relative}
+.l-tw .ltile{width:100%;height:100%;font:inherit;cursor:pointer}
+.l-del{position:absolute;top:-10px;right:-10px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--red);border:2px solid #f2c4c5}
+.l-del svg{width:18px;height:18px}
+.l-del.ask{background:var(--red);color:#fff;border-color:var(--red)}
+#links.edit .ltile{border-style:dashed;border-color:color-mix(in srgb,var(--c) 85%,#000)}
+#lEdit[aria-pressed=true]{background:var(--ink);color:#fff}
+.l-stars{white-space:nowrap;color:#f0b400}
+.l-stars svg{width:18px;height:18px;vertical-align:-2px;fill:currentColor}
 
 /* ---------- z materiałami: prosta lista kart ---------- */
 .mats{display:none;max-width:1140px;margin:0 auto}
@@ -489,7 +555,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 /* ---------- schemat lekcji ---------- */
 .sch{display:none;max-width:1000px;margin:0 auto}
 .sch-title{margin-bottom:0}
-.sch-intro{max-width:760px;margin:1rem auto 2rem;text-align:center;font-size:clamp(1.15rem,1.9vw,1.35rem);line-height:1.5;color:var(--muted)}
+.sch-intro{max-width:760px;margin:1rem auto 2rem;text-align:center;font-size:clamp(1.15rem,calc(1.9 * var(--vw)),1.35rem);line-height:1.5;color:var(--muted)}
 .sch-notes{padding:1.5rem 1.6rem 1.7rem;border-radius:var(--r-l);background:#fff}
 .sch-notes-lead{margin-bottom:1rem;font-size:1.2rem;font-weight:700}
 .sch-notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
@@ -499,7 +565,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .sch-note-h svg{width:26px;height:26px}
 .sch-note-h b{font-size:1.3rem;font-weight:800;color:var(--d);line-height:1.15}
 .sch-note p{font-size:1.08rem;line-height:1.45}
-.sch-sec{margin:2.4rem 0 1rem;font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800}
+.sch-sec{margin:2.4rem 0 1rem;font-size:clamp(1.6rem,calc(3 * var(--vw)),2.1rem);font-weight:800}
 .sch-sec:empty{display:none}
 .sch-trial .sch-steps::before{display:none}
 .sch-steps{position:relative;list-style:none;padding:0;margin:0;display:grid;gap:1.3rem}
@@ -512,14 +578,14 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .sch-step.trial .sch-num svg,.sch-end .sch-num svg{width:34px;height:34px}
 .sch-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-bottom:.55rem}
 .sch-head svg{width:30px;height:30px;color:var(--c);flex:none}
-.sch-head h3{font-size:clamp(1.45rem,2.6vw,1.85rem);font-weight:800;color:var(--d);line-height:1.1}
+.sch-head h3{font-size:clamp(1.45rem,calc(2.6 * var(--vw)),1.85rem);font-weight:800;color:var(--d);line-height:1.1}
 .sch-tag{padding:.2rem .8rem;border-radius:99px;background:var(--l);color:var(--d);font-size:1rem;font-weight:700}
 .sch-card p{font-size:1.15rem;line-height:1.5}
 .sch-card ul{list-style:none;padding:0;display:grid;gap:.5rem}
 .sch-card li{position:relative;padding-left:1.5rem;font-size:1.15rem;line-height:1.45}
 .sch-card li::before{content:'';position:absolute;left:.2rem;top:.6em;width:10px;height:10px;border-radius:50%;background:var(--c)}
 .sch-card a,.sch-note a{color:var(--d);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.sch-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.sch-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
 .sch-path{padding:1rem 1.15rem 1.15rem;border-radius:var(--r-m);background:var(--l)}
 .sch-path b{display:block;margin-bottom:.35rem;font-size:1.2rem;font-weight:800;color:var(--d)}
 .sch-path p{font-size:1.1rem}
@@ -529,7 +595,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 
 /* ---------- pełnoekranowe tło: karta aktywności i STOP ---------- */
 .ov,.stop{position:fixed;inset:0;display:grid;place-items:center;background:var(--c)}
-.ov{z-index:50;padding:clamp(.75rem,2.4vw,2rem);overflow:hidden}
+.ov{z-index:50;padding:clamp(.75rem,calc(2.4 * var(--vw)),2rem);overflow:hidden}
 .stop{--c:var(--red);z-index:60;padding:2rem 1.25rem;overflow:auto}
 .ov::before,.stop::before{content:'';position:fixed;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;pointer-events:none;
   background:repeating-conic-gradient(rgba(255,255,255,.12) 0 7deg,transparent 7deg 18deg);animation:rot 80s linear infinite}
@@ -538,7 +604,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .deco svg{position:absolute;z-index:1;opacity:.3;animation:fl 7s ease-in-out infinite alternate}
 @keyframes fl{from{transform:translateY(-16px) rotate(var(--r))}to{transform:translateY(16px) rotate(calc(var(--r) + 30deg))}}
 
-.card{position:relative;z-index:2;width:min(1180px,100%);max-height:calc(100vh - 2 * clamp(.75rem,2.4vw,2rem));overflow:auto;overscroll-behavior:contain;
+.card{position:relative;z-index:2;width:min(1180px,100%);max-height:calc(calc(100 * var(--vh)) - 2 * clamp(.75rem,calc(2.4 * var(--vw)),2rem));overflow:auto;overscroll-behavior:contain;
   background:#fff;border-radius:var(--r-xl);animation:pop .8s cubic-bezier(.2,1.25,.4,1) both}
 @keyframes pop{0%{opacity:0;transform:perspective(1400px) rotateX(62deg) scale(.5) translateY(140px)}100%{opacity:1;transform:none}}
 
@@ -548,10 +614,10 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .c-badge svg{width:56px;height:56px}
 @keyframes spinin{from{transform:rotate(-200deg) scale(.2)}}
 .c-titles{position:relative;min-width:0}
-.c-head h2{font-size:clamp(2.4rem,5.4vw,4.5rem);font-weight:800;line-height:.98}
+.c-head h2{font-size:clamp(2.4rem,calc(5.4 * var(--vw)),4.5rem);font-weight:800;line-height:.98}
 .c-head h2 .w{display:inline-block;animation:rise .55s cubic-bezier(.2,1.4,.4,1) backwards}
 @keyframes rise{from{opacity:0;transform:translateY(40px) scale(.7)}}
-.c-sub{font-size:clamp(1.25rem,2.2vw,1.65rem);font-weight:600;margin-top:.45rem;opacity:.96}
+.c-sub{font-size:clamp(1.25rem,calc(2.2 * var(--vw)),1.65rem);font-weight:600;margin-top:.45rem;opacity:.96}
 .tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
 .tags:empty{display:none}
 .tag{padding:.28rem .85rem;background:var(--glass)}
@@ -560,14 +626,14 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 
 .c-body{display:grid;gap:2rem;padding:2rem 2.3rem .4rem}
 .c-body.img{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
-.c-desc{font-size:clamp(1.3rem,2.1vw,1.65rem);font-weight:600;line-height:1.38}
+.c-desc{font-size:clamp(1.3rem,calc(2.1 * var(--vw)),1.65rem);font-weight:600;line-height:1.38}
 .c-img img{display:block;width:100%;border-radius:var(--r-l)}
 
 /* numerowane kwadraty: kroki, lista STOP, litery wariantów */
 .steps li::before,.stop-list li::before,.v .k{display:grid;place-items:center;border-radius:var(--r-s);font-weight:800}
 .steps{list-style:none;padding:0;display:grid;gap:.8rem;counter-reset:s}
 .steps:empty{display:none}
-.steps li{display:grid;grid-template-columns:48px 1fr;gap:1rem;align-items:center;font-size:clamp(1.2rem,1.9vw,1.45rem);font-weight:600;line-height:1.3}
+.steps li{display:grid;grid-template-columns:48px 1fr;gap:1rem;align-items:center;font-size:clamp(1.2rem,calc(1.9 * var(--vw)),1.45rem);font-weight:600;line-height:1.3}
 .steps li::before{counter-increment:s;content:counter(s);width:48px;height:48px;background:var(--c);color:#fff;font-size:1.45rem}
 
 /* kontekst: podpowiedź, nie wybór */
@@ -576,7 +642,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 /* sekcje: warianty, w praktyce */
 .sec{padding:1.6rem 2.3rem .4rem}
 .s-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
-.s-head h3{font-size:clamp(1.7rem,2.6vw,2.1rem);font-weight:800;color:var(--d)}
+.s-head h3{font-size:clamp(1.7rem,calc(2.6 * var(--vw)),2.1rem);font-weight:800;color:var(--d)}
 .dice.roll svg{animation:shake .25s linear infinite}
 @keyframes shake{50%{transform:rotate(25deg)}}
 .vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1rem}
@@ -584,7 +650,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .vg:first-child{margin-top:0}
 .vg span{padding:.15rem .7rem;background:var(--l);color:var(--d)}
 .v{display:grid;grid-template-columns:46px 1fr;gap:.9rem;align-items:start;padding:1rem 1.1rem;border-radius:var(--r-m);text-align:left;color:var(--ink);background:var(--l);
-  font-size:clamp(1.1rem,1.7vw,1.3rem);line-height:1.3;transition:transform .18s,background .18s,color .18s,opacity .25s;animation:vin .45s ease backwards}
+  font-size:clamp(1.1rem,calc(1.7 * var(--vw)),1.3rem);line-height:1.3;transition:transform .18s,background .18s,color .18s,opacity .25s;animation:vin .45s ease backwards}
 .v:hover{transform:scale(1.02)}
 .v b{font-weight:700}
 .v-tag{display:inline-block;margin-left:.3rem;padding:.05rem .6rem;border-radius:99px;background:#fff;color:var(--d);font-size:.9rem;font-weight:700;vertical-align:.1em;white-space:nowrap}
@@ -628,12 +694,12 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 
 /* ekran STOP */
 .stop-in{position:relative;z-index:1;width:min(900px,100%);display:flex;flex-direction:column;align-items:center;gap:1.4rem;color:#fff;text-align:center}
-.oct{width:min(280px,38vh);height:auto;animation:stopin .75s cubic-bezier(.2,1.4,.4,1) both}
+.oct{width:min(280px,calc(38 * var(--vh)));height:auto;animation:stopin .75s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes stopin{from{opacity:0;transform:scale(.2) rotate(-120deg)}}
-.stop h2{font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;line-height:1}
+.stop h2{font-size:clamp(2.4rem,calc(5.5 * var(--vw)),4rem);font-weight:800;line-height:1}
 .stop-list{list-style:none;padding:0;display:grid;gap:.9rem;width:100%;counter-reset:q}
 .stop-list li{display:grid;grid-template-columns:54px 1fr;gap:1rem;align-items:center;padding:1rem 1.2rem;border-radius:var(--r-m);background:#fff;color:var(--ink);text-align:left;
-  font-size:clamp(1.3rem,2.3vw,1.7rem);font-weight:600;animation:vin .45s ease backwards}
+  font-size:clamp(1.3rem,calc(2.3 * var(--vw)),1.7rem);font-weight:600;animation:vin .45s ease backwards}
 .stop-list li::before{counter-increment:q;content:counter(q);width:54px;height:54px;background:var(--red);color:#fff;font-size:1.6rem}
 .stop-more{display:flex;align-items:center;gap:.5rem;padding:.6rem 1.2rem;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font-size:1.15rem;font-weight:700}
 .stop-more:hover{background:rgba(255,255,255,.3)}
@@ -652,13 +718,35 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 #eFocus[aria-pressed=true]{background:var(--ink);color:#fff}
 .e-bar .b-only{background:#fff1c2;color:#6b4700}
 .e-bar .h-only{background:#fde4ee;color:#a61e4d}
-/* licznik luk: w kolorze zasłony, przygaszony poza trybem „Luka” */
-.e-gaps{height:56px;background:#e0f3f0;color:#06564f}
-.e-gaps input{width:48px;color:#06564f}
-.e-gaps .e-step button{color:#06564f}
-.e-gaps .e-step button:hover{background:#bfe6e0}
-.e-gaps input:focus{outline-color:#0d8a7e}
-.e-gaps.dim{opacity:.45}
+/* licznik powtórek: liczy pracę, nie wyniki (dziś i razem), co 50 małe święto */
+.e-rep{display:flex;align-items:center;gap:.55rem;height:56px;padding:0 1rem 0 .8rem;border-radius:var(--r-s);background:#e2f5e8;color:#0b5a2c;font-weight:700;white-space:nowrap}
+.e-rep svg{width:28px;height:28px;flex:none}
+.e-rep b{font-size:1.35rem;font-weight:800}
+.e-rep small{font-size:1rem;font-weight:600;opacity:.8}
+.e-rep:hover{transform:none;background:#cdeed7}
+.e-rep[aria-expanded=true]{background:#12a150;color:#fff}
+.rep-pop{width:min(340px,calc(80 * var(--vw)));padding:1rem 1.1rem;color:var(--ink)}
+.rep-h{display:block;font-size:1.2rem;font-weight:800}
+.rep-nums{display:flex;gap:.7rem;margin:.7rem 0}
+.rep-nums span{flex:1;display:flex;flex-direction:column;padding:.5rem .8rem;border-radius:var(--r-s);background:#e2f5e8;color:#0b5a2c;font-weight:600}
+.rep-nums b{font-size:1.7rem;font-weight:800;line-height:1.1}
+.rep-pop p{color:var(--muted);font-size:1.02rem}
+.rep-acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.rep-acts .d-btn{font-size:1rem;padding:.55rem .9rem}
+.d-btn.rep-cele{--sb:#12a150;color:#fff}
+/* pod wylosowanymi kartami: podsumowanie na koniec przewijania */
+.e-end{display:flex;justify-content:center;margin-top:1.4rem}
+.e-end[hidden]{display:none}
+.e-end .d-btn{padding:.8rem 1.5rem;font-size:1.2rem}
+/* podsumowanie powtórek: zielona karta na środku ekranu, klik albo Esc zamyka */
+.cele{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:1rem;background:rgba(29,53,87,.4);cursor:pointer}
+.cele[hidden]{display:none}
+.cele-card{width:min(460px,100%);padding:2rem 2.4rem 2.2rem;border-radius:var(--r-xl);background:#12a150;color:#fff;text-align:center;animation:epop .5s cubic-bezier(.2,1.4,.4,1)}
+.cele-card svg{width:58px;height:58px}
+.cele-t{margin-top:.4rem;font-size:1.5rem;font-weight:800}
+.cele-card b{display:block;margin-top:.6rem;font-family:'Red Hat Display','Plus Jakarta Sans',sans-serif;font-size:6rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.cele-s{font-size:1.4rem;font-weight:700}
+#celeR{margin-top:1rem;font-size:1.15rem;line-height:1.4;opacity:.95}
 .e-panel{margin-top:1.3rem}
 .e-row .dd{min-width:0}
 .e-bar .go{flex:1 1 150px;max-width:300px;height:56px;padding:0 1.4rem;border-radius:var(--r-s);font-size:1.35rem}
@@ -677,10 +765,11 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .pr-row>div:first-child{font-weight:700}
 .pr-st{padding:.15rem .7rem;border-radius:99px;color:#fff;font-size:.95rem;font-weight:700;white-space:nowrap}
 .pr-st.rev{background:#7048e8}
+.pr-st.mid{background:#e67700}
 .pr-st.ok{background:#12a150}
 
-@media(max-width:820px){.top{grid-template-columns:1fr auto}.tabs{grid-column:1/-1;grid-row:2;justify-self:center}}
-@media(max-width:860px){
+@container (max-width:820px){.top{grid-template-columns:1fr auto}.tabs{grid-column:1/-1;grid-row:2;justify-self:center}}
+@container (max-width:860px){
   .stage{grid-template-columns:1fr}.wheelbox{max-width:560px;margin:0 auto;width:100%}
   .c-head{flex-direction:column;align-items:flex-start;padding:1.6rem 1.4rem;gap:1rem}
   .c-badge{width:78px;height:78px;font-size:2.2rem;border-radius:var(--r-m)}
@@ -691,12 +780,12 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
   .s-head{flex-wrap:wrap}
   .e-card{padding:1.6rem 1.3rem}
 }
-@media(max-width:600px){
+@container (max-width:600px){
   .b-row{grid-template-columns:minmax(0,1fr);gap:.35rem 1rem}
-  .b-row .mk-box{justify-content:flex-end}
+  .b-row .b-acts{justify-content:flex-end}
   .b-row>div:nth-child(2){grid-column:1}
 }
-@media(max-width:600px){.sch-title{padding:0 50px}.tabs{gap:4px;padding:5px}.tabs button{width:44px;height:48px}.stop-fab{width:42px;height:42px}.b-card-h{flex-wrap:wrap}.b-card-h .mk-box{margin-left:auto}.b-card .e-pills{order:3;flex-basis:100%}}
+@container (max-width:600px){.sch-title{padding:0 50px}.tabs{gap:4px;padding:5px}.tabs button{width:44px;height:48px}.stop-fab{width:42px;height:42px}}
 /* druk: widać tylko wybraną część (schemat, z materiałami, lista aktywności albo metod) */
 @media print{
   html{font-size:13px}
@@ -728,7 +817,10 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
       <button id="mWeb" style="--tc:#0b86d1" title="Strony" aria-label="Strony"><i data-ico="swiat"></i></button>
       <button id="mSch" style="--tc:#1d3557" title="Schemat lekcji" aria-label="Schemat lekcji"><i data-ico="schemat"></i></button>
     </div>
-    <button class="snd" id="snd" title="Dźwięk (M)" aria-label="Dźwięk (M)" aria-pressed="true"><i data-ico="glosnik" class="s-on"></i><i data-ico="glosnik_off" class="s-off"></i></button>
+    <div class="top-r">
+      <button class="snd" id="fit" title="Dopasuj do ekranu: na każdym ekranie te same proporcje. Ctrl + kółko myszy powiększa i pomniejsza" aria-label="Dopasuj do ekranu" aria-pressed="false"><i data-ico="dopasuj"></i></button>
+      <button class="snd" id="snd" title="Dźwięk (M)" aria-label="Dźwięk (M)" aria-pressed="true"><i data-ico="glosnik" class="s-on"></i><i data-ico="glosnik_off" class="s-off"></i></button>
+    </div>
   </header>
 
   <div class="stage">
@@ -762,19 +854,23 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
             <button class="prof-b" id="profAdd" title="Nowy uczeń" aria-label="Nowy uczeń"><i data-ico="plus"></i></button>
             <button class="prof-b" id="profRen" title="Zmień nazwę ucznia" aria-label="Zmień nazwę ucznia"><i data-ico="olowek"></i></button>
             <button class="prof-b" id="profDel" title="Usuń ucznia" aria-label="Usuń ucznia"><i data-ico="kosz"></i><span class="ask-t">Usunąć?</span></button>
+            <button class="prof-b" id="profSync" title="Pobierz z arkusza Google" aria-label="Pobierz z arkusza Google" hidden><i data-ico="odswiez"></i></button>
             <span class="prof-sep"></span>
-            <button class="prof-b" id="profExp" title="Zapisz wszystkich uczniów do arkusza (.xlsx)" aria-label="Zapisz wszystkich uczniów do arkusza"><i data-ico="pobierz"></i></button>
-            <button class="prof-b" id="profImp" title="Wczytaj uczniów z arkusza (.xlsx)" aria-label="Wczytaj uczniów z arkusza"><i data-ico="wczytaj"></i></button>
-            <input type="file" id="profFile" accept=".xlsx,.xls,.ods,.csv,.tsv" hidden>
+            <button class="prof-b" id="profCopy" title="Kopiuj listę ucznia (do wklejenia w arkuszu)" aria-label="Kopiuj listę ucznia"><i data-ico="kopiuj"></i></button>
+            <button class="prof-b" id="profSave" title="Zapisz uczniów i ich linki w pliku HTML" aria-label="Zapisz uczniów i ich linki w pliku HTML"><i data-ico="pobierz"></i></button>
             <div class="prof-edit"><input id="profName" maxlength="40" aria-label="Nazwa ucznia"><button class="prof-b" id="profOk" title="Zapisz" aria-label="Zapisz"><i data-ico="ptaszek"></i></button><button class="prof-b" id="profNo" title="Anuluj" aria-label="Anuluj"><i data-ico="zamknij"></i></button></div>
           </div>
         </div>
         <div class="d-body">
           <textarea id="dText" spellcheck="false" placeholder="# Lekcja 1: w podróży&#10;spóźnić się na pociąg&#9;to miss the train&#10;Przepraszam, że się spóźniłem.&#9;Sorry I'm late.&#10;# Lekcja 2: czasy&#10;Czym różni się Past Simple od Present Perfect?&#9;(odpowiedź)&#9;Q"></textarea>
-          <div class="d-row">
-            <p class="d-hint">Wklej z arkusza: kolumna 1 polski, kolumna 2 angielski, kolumna 3 (opcjonalnie) tag. Tag <b>Q</b> oznacza pytanie, a w kolumnie 2 jest wtedy odpowiedź. Wiersz z <b>#</b> na początku to nazwa lekcji. Zdanie to tekst od wielkiej litery do kropki, pytajnika albo wykrzyknika (wymowa w nawiasie kwadratowym na końcu nie przeszkadza), a tag <b>zdanie</b> albo <b>inne</b> wymusza rodzaj. Kolumna 4 wypełnia się sama oznaczeniami „do powtórki” i „opanowane”, a „Kopiuj” przenosi wszystko z powrotem do arkusza.</p>
-            <div class="d-acts"><button class="d-btn" id="dCopy"><i data-ico="kopiuj"></i><span>Kopiuj</span></button><button class="d-btn" id="dSample"><i data-ico="iskra"></i><span class="no-ask">Wstaw przykłady</span><span class="ask-t">Zastąpić obecną listę?</span></button></div>
+          <div class="d-sheet">
+            <i data-ico="arkusz"></i>
+            <input id="shUrl" type="url" spellcheck="false" placeholder="Link do arkusza Google tego ucznia" aria-label="Link do arkusza Google tego ucznia">
+            <button class="d-btn" id="shGet"><i data-ico="odswiez"></i><span>Pobierz z arkusza</span></button>
+            <button class="prof-b" id="dSample" title="Wstaw przykładowe wyrażenia" aria-label="Wstaw przykładowe wyrażenia"><i data-ico="iskra"></i><span class="ask-t">Zastąpić listę?</span></button>
           </div>
+          <p class="d-hint d-sheet-hint"><b id="shState" hidden></b> Arkusz udostępnij jako „Każda osoba mająca link: wyświetlający”. Kartę ucznia wskazuje link skopiowany z paska adresu, gdy ta karta jest otwarta (kończy się na #gid=…); link bez tego oznacza pierwszą kartę. Lista pobiera się sama przy starcie i zmianie ucznia, a bez internetu działa ostatnia zapisana kopia. Wyrażenia zmieniaj w arkuszu, oznaczenia w IdeaBox. Link pamięta przeglądarka, a przycisk zapisu przy uczniu zapisuje uczniów i linki na stałe w pliku HTML.</p>
+          <p class="d-hint d-sheet-hint">Wklej z arkusza: kolumna 1 polski, kolumna 2 angielski, kolumna 3 (opcjonalnie) tag. Tag <b>Q</b> oznacza pytanie, a w kolumnie 2 jest wtedy odpowiedź. Wiersz z <b>#</b> na początku to nazwa lekcji. Zdanie to tekst od wielkiej litery do kropki, pytajnika albo wykrzyknika (wymowa w nawiasie kwadratowym na końcu nie przeszkadza), a tag <b>zdanie</b> albo <b>inne</b> wymusza rodzaj. Kolumna 4 wypełnia się sama oznaczeniami „do powtórki”, „prawie” i „opanowane”, a przycisk kopiowania przy uczniu przenosi wszystko z powrotem do arkusza.</p>
         </div>
       </div>
       <div class="e-panel" id="ePanel">
@@ -785,7 +881,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
             <button data-v="hist"><i data-ico="historia"></i>Historia <small id="eHistCnt">0</small></button>
           </div>
           <button class="e-lang" id="eLang" title="Zamień kierunek" aria-label="Zamień kierunek"><span id="eLangA">PL</span><i data-ico="dalej"></i><span id="eLangB">EN</span><i data-ico="zamiana" class="sw"></i></button>
-          <div class="dd" id="lesDD" hidden>
+          <div class="dd nh" id="lesDD" hidden>
             <button class="dd-btn" id="lesBtn" aria-haspopup="true" aria-expanded="false"><i data-ico="kalendarz"></i><span>Wszystkie lekcje</span><small class="d-count">0</small><i data-ico="strzalka" class="chev"></i></button>
             <div class="dd-menu" id="lesMenu" hidden>
               <input class="dd-search" id="lesSearch" type="search" placeholder="Szukaj lekcji" hidden>
@@ -795,22 +891,31 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
           </div>
         </div>
         <div class="e-row">
-          <div class="seg3" id="eFrom">
-            <button data-from="all" title="Wszystkie" aria-label="Wszystkie"><i data-ico="warstwy"></i><small id="eFromAll">0</small></button>
-            <button data-from="noOk" title="Bez opanowanych" aria-label="Bez opanowanych"><i data-ico="bez_opanowanych"></i><small id="eFromNoOk">0</small></button>
-            <button data-from="rev" title="Do powtórki" aria-label="Do powtórki"><i data-ico="powtorz"></i><small id="eFromRev">0</small></button>
-            <button data-from="ok" title="Opanowane" aria-label="Opanowane"><i data-ico="zaznaczone"></i><small id="eFromOk">0</small></button>
-            <button data-from="star" title="Z gwiazdką" aria-label="Z gwiazdką"><i data-ico="gwiazdka"></i><small id="eFromStar">0</small></button>
-          </div>
           <div class="seg3" id="eCover">
-            <button data-c="none" title="Odkryte" aria-label="Odkryte"><i data-ico="oko"></i></button>
-            <button data-c="gap" title="Luka" aria-label="Luka"><i data-ico="luka"></i></button>
-            <button data-c="all" title="Zasłonięte" aria-label="Zasłonięte"><i data-ico="oko_off"></i></button>
+            <button data-c="none" title="Wszystko widać"><i data-ico="oko"></i>Odkryte</button>
+            <button data-c="first" title="Widać tylko pierwsze litery słów"><i data-ico="litery"></i>Litery</button>
+            <button data-c="gap" title="Część słów zasłonięta"><i data-ico="luka"></i>Luki</button>
+            <button data-c="all" title="Całe tłumaczenie zasłonięte"><i data-ico="oko_off"></i>Zasłonięte</button>
           </div>
-          <div class="e-count e-gaps" id="eGaps" title="Ile luk w jednym wyrażeniu"><i data-ico="luka"></i><input type="number" id="eG" min="1" max="9" value="1" inputmode="numeric" aria-label="Ile luk w jednym wyrażeniu"><span class="e-step"><button id="eGUp" title="Więcej luk" aria-label="Więcej luk"><i data-ico="gora"></i></button><button id="eGDown" title="Mniej luk" aria-label="Mniej luk"><i data-ico="dol"></i></button></span></div>
+          <div class="seg3" id="eDens" title="Jaka część słów jest zasłonięta">
+            <button data-d="0.25">Mało</button>
+            <button data-d="0.5">Połowa</button>
+            <button data-d="0.75">Dużo</button>
+          </div>
         </div>
-        <div class="e-row">
-          <div class="seg3" id="eFilter"></div>
+        <div class="e-row nh">
+          <div class="seg3 e-chips" id="eFrom">
+            <button data-from="all"><i data-ico="warstwy"></i>Wszystkie <small id="eFromAll">0</small></button>
+            <button data-from="noOk"><i data-ico="bez_opanowanych"></i>Bez opanowanych <small id="eFromNoOk">0</small></button>
+            <button data-from="rev"><i data-ico="powtorz"></i>Do powtórki <small id="eFromRev">0</small></button>
+            <button data-from="mid"><i data-ico="polowa"></i>Prawie <small id="eFromMid">0</small></button>
+            <button data-from="ok"><i data-ico="zaznaczone"></i>Opanowane <small id="eFromOk">0</small></button>
+            <button data-from="star"><i data-ico="gwiazdka"></i>Z gwiazdką <small id="eFromStar">0</small></button>
+            <button data-from="hist" title="Tylko to, co już było wylosowane (np. z wybranej lekcji)"><i data-ico="historia"></i>Z historii <small id="eFromHist">0</small></button>
+          </div>
+        </div>
+        <div class="e-row nh">
+          <div class="seg3 e-chips" id="eFilter"></div>
         </div>
       </div>
     </div>
@@ -821,9 +926,11 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
       <label class="tg d-only"><input type="checkbox" id="nrE" checked><span class="bx"><i data-ico="ptaszek"></i></span>Nie powtarzaj</label>
       <button class="sq b-only" id="eRestore" title="Przywróć usunięte gwiazdki" aria-label="Przywróć usunięte gwiazdki" disabled><i data-ico="cofnij"></i></button>
       <button class="sq b-only" id="eClear" title="Usuń wszystkie gwiazdki" aria-label="Usuń wszystkie gwiazdki"><i data-ico="bez_gwiazdek"></i></button>
+      <button class="sq h-only" id="eHistDraw" title="Losuj z historii" aria-label="Losuj z historii"><i data-ico="losuj"></i></button>
       <button class="sq h-only" id="eHistPrint" data-print="ePrint" title="Drukuj podsumowanie lekcji" aria-label="Drukuj podsumowanie lekcji"><i data-ico="drukarka"></i></button>
       <button class="sq h-only" id="eHistClear" title="Wyczyść historię" aria-label="Wyczyść historię"><i data-ico="kosz"></i></button>
       <span class="e-sep"></span>
+      <div class="rep-dd"><button class="e-rep" id="eRep" title="Powtórki: kliknij, żeby zobaczyć szczegóły" aria-haspopup="true" aria-expanded="false"><i data-ico="kielek"></i><b id="eRepN">0</b><small id="eRepT"></small></button></div>
       <button class="sq e-ts" id="eTsDown" title="Mniejszy tekst" aria-label="Mniejszy tekst">A−</button>
       <button class="sq e-ts" id="eTsUp" title="Większy tekst" aria-label="Większy tekst">A+</button>
       <button class="sq" id="eFocus" title="Zwiń ustawienia (F)" aria-label="Zwiń ustawienia (F)" aria-pressed="false"><i data-ico="ekran"></i></button>
@@ -839,6 +946,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
       <p class="e-trans" id="eTrans" hidden></p>
     </div>
     <div class="b-deck d-only" id="eDeck" hidden></div>
+    <div class="e-end d-only" id="eEnd" hidden><button class="d-btn rep-cele" data-cele><i data-ico="kielek"></i>Pokaż podsumowanie</button></div>
     <div class="e-browse" id="eList"></div>
     <div class="e-print" id="ePrint"></div>
   </section>
@@ -858,7 +966,27 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
       <div class="mat-grid mlist" id="mlist" hidden></div>
     </section>
     <section class="methods" id="links">
-      <h2 class="m-title">Strony</h2>
+      <div class="m-head">
+        <h2 class="m-title">Strony</h2>
+        <div class="m-tools"><button class="p-btn" id="lEdit" title="Edytuj strony" aria-label="Edytuj strony" aria-pressed="false"><i data-ico="olowek"></i></button></div>
+      </div>
+      <div class="l-bar" id="lBar" hidden>
+        <p id="lBarTxt"></p>
+        <div class="l-acts">
+          <button class="d-btn" id="lAdd"><i data-ico="plus"></i>Dodaj stronę</button>
+          <button class="d-btn" id="lSave"><i data-ico="pobierz"></i>Zapisz plik HTML</button>
+          <button class="d-btn" id="lReset"><i data-ico="cofnij"></i><span class="no-ask">Odrzuć zmiany</span><span class="ask-t">Na pewno?</span></button>
+        </div>
+      </div>
+      <form class="l-form" id="lForm" hidden>
+        <label>Nazwa<input name="nazwa" required maxlength="60"></label>
+        <label>Adres<input name="url" required placeholder="https://"></label>
+        <label class="l-wide">Opis<input name="opis" maxlength="120"></label>
+        <label>Grupa<input name="grupa" list="lGroups" placeholder="Ćwiczenia i lekcje"></label>
+        <div class="l-rate">Ocena<div class="seg3" id="lRate"><button type="button" data-r="0">brak</button><button type="button" data-r="1">★</button><button type="button" data-r="2">★★</button><button type="button" data-r="3">★★★</button></div></div>
+        <div class="l-acts l-wide"><button type="submit" class="d-btn"><i data-ico="ptaszek"></i>Zapisz</button><button type="button" class="d-btn" id="lCancel">Anuluj</button></div>
+        <datalist id="lGroups"></datalist>
+      </form>
       <div id="lgrid"></div>
     </section>
   <section class="mats" id="mats">
@@ -928,6 +1056,7 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="cele" id="cele" hidden><div class="cele-card" role="status"><i data-ico="kielek"></i><p class="cele-t" id="celeT"></p><b id="celeN">0</b><p class="cele-s" id="celeS"></p><p id="celeR"></p></div></div>
 <button class="stop-fab" id="stopFab" title="Stop &amp; Recall (S)" aria-label="Stop &amp; Recall (S)"><i data-ico="stop"></i></button>
 
 <div class="stop" id="stopOv" hidden>
@@ -942,6 +1071,8 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 </div>
 
 <script>
+/* źródło strony sprzed zmian robionych przez skrypt: z niego powstaje plik po edycji zakładki Strony */
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 /* ================================================================
    AKTYWNOŚCI: TU DODAJESZ, USUWASZ I EDYTUJESZ
    ----------------------------------------------------------------
@@ -1411,6 +1542,54 @@ const METODY = [
     ikona: "powtorz"
   },
   {
+    nazwa: "Shadowing",
+    podtytul: "Mówisz jak cień nagrania",
+    opis: "Słuchasz nagrania albo mnie i mówisz razem z nim, tuż za nim, jak echo: tym samym tempem, rytmem i z tą samą intonacją.",
+    kroki: [
+      "Słuchamy krótkiego fragmentu: jednego do trzech zdań.",
+      "Słuchasz jeszcze raz i mówisz razem z nagraniem, tuż za nim.",
+      "Powtarzamy, aż nadążasz bez zacinania się.",
+      "Na koniec mówisz fragment sam, bez nagrania."
+    ],
+    warianty: [
+      "## Z czym?",
+      "**Z tekstem:** najpierw mówisz, patrząc na tekst, potem już bez niego.",
+      "**Tylko ze słuchu:** bez tekstu od początku, trudniejsze.",
+      "**Ze mną:** czytam zdania z lekcji, a Ty mówisz tuż za mną."
+    ],
+    dlaczego: "Ćwiczysz naraz słuchanie, wymowę, rytm i intonację, a całe zwroty zapisują się w pamięci jako gotowe kawałki. Badania (np. Yo Hamada) pokazują, że shadowing poprawia rozumienie ze słuchu i wymowę.",
+    wyrazenie: true,
+    ikona: "glosnik"
+  },
+  {
+    nazwa: "Pre-testing",
+    podtytul: "Najpierw zgadujesz, potem się uczysz",
+    opis: "Zanim cokolwiek wyjaśnię, próbujesz odpowiedzieć sam: zgadujesz słowo, regułę albo tłumaczenie. Błędy są tu w porządku, bo właśnie o nie chodzi.",
+    kroki: [
+      "Dostajesz pytania albo zdania do przetłumaczenia z tematu, którego jeszcze nie znasz.",
+      "Odpowiadasz, jak umiesz, nawet na ślepo.",
+      "Dopiero potem poznajesz poprawne odpowiedzi i wyjaśnienie.",
+      "Porównujemy: co było blisko, a co Cię zaskoczyło?"
+    ],
+    dlaczego: "Nieudana próba przed nauką sprawia, że potem lepiej zapamiętujesz poprawną odpowiedź (pretesting effect; badali go m.in. Kornell, Hays i Bjork, 2009). Wiesz już, czego szukasz, a zaskoczenie przy błędzie wzmacnia pamięć.",
+    ikona: "test"
+  },
+  {
+    nazwa: "Gesty i ruch",
+    podtytul: "Słowa, które pokazujesz ciałem",
+    opis: "Do słowa albo zwrotu dobieramy gest lub ruch i pokazujesz go za każdym razem, gdy to mówisz.",
+    warianty: [
+      "**Twój gest:** sam wymyślasz gest do słowa i pokazujesz go przy każdym powtórzeniu.",
+      "**Pokaż, nie mów:** pokazujesz słowo gestem, a ja zgaduję (albo odwrotnie).",
+      "**Polecenia:** mówię po angielsku, co masz zrobić, a Ty to robisz, np. „Stand up and touch something blue.”",
+      "**Gramatyka w ruchu:** np. ręka za siebie przy czasie przeszłym, przed siebie przy przyszłym."
+    ],
+    dlaczego: "Słowa połączone z gestem zapamiętuje się lepiej niż same słowa (badała to m.in. Manuela Macedonia). Na wykonywaniu poleceń opiera się metoda Total Physical Response Jamesa Ashera.",
+    losuj: true,
+    wyrazenie: true,
+    ikona: "reka"
+  },
+  {
     nazwa: "Podaj przykład",
     podtytul: "Example, please!",
     opis: "Do słowa, zdania albo reguły wymyślasz własny przykład.",
@@ -1488,13 +1667,21 @@ const ZADANIA = [
   { co: "Absurdify", wariant: ["Postać z pojęcia", "Juicy Gossip", "Breaking News", "Komiczne przykłady"], ile: "1" },
   { co: "Absurdify", wariant: ["Historia", "Magiczna przygoda"], ile: "wiele" },
   { co: "Mnemotechniki", wariant: ["Obrazki", "Rymy", "Fragmenty", "Etymologia"], ile: "1" },
-  { co: "Pałac pamięci", ile: "wiele" }
+  { co: "Pałac pamięci", ile: "wiele" },
+  { co: "Shadowing", wariant: "Ze mną", ile: "oba" },
+  { co: "Gesty i ruch", wariant: ["Twój gest", "Pokaż, nie mów"], ile: "1" }
 ];
 
 /* ================================================================
    STRONY: odnośniki pod metodami (otwierają się w nowej karcie)
    grupa (opcjonalnie): nagłówek, pod którym pojawi się strona
+   ocena (opcjonalnie): 1–3 gwiazdki na kafelku
+   STRONY_GRUPY: grupa → adres strony głównej (nagłówek grupy staje się linkiem)
    ================================================================ */
+const STRONY_GRUPY = {
+  "Test-English": "https://test-english.com/",
+  "British Council": "https://learnenglish.britishcouncil.org/free-resources"
+};
 const STRONY = [
   { nazwa: "Znikające słowa", opis: "Wklej tekst i zakrywaj słowa, a potem odtwarzaj go z pamięci", url: "https://english-robert.github.io/angielski/dialog-generator.html" },
   { nazwa: "Vocabulary.com", opis: "Słownik z przykładami zdań", url: "https://www.vocabulary.com/" },
@@ -1507,8 +1694,29 @@ const STRONY = [
   { nazwa: "ENG HUB", opis: "Gotowe lekcje i aktywności A1 do C1", url: "https://enghub.pro/" },
   { nazwa: "IPA Chart", opis: "Interaktywna tabela IPA: kliknij symbol, żeby usłyszeć dźwięk", url: "https://www.ipachart.com/", grupa: "Wymowa" },
   { nazwa: "Seeing Speech", opis: "Tabele IPA z animacjami, nagraniami MRI i USG artykulacji", url: "https://www.seeingspeech.ac.uk/ipa-charts/", grupa: "Wymowa" },
+  { nazwa: "English IPA Chart", opis: "Pronunciation Studio: tabela IPA z nagraniem każdego dźwięku", url: "https://pronunciationstudio.com/english-ipa-chart/", grupa: "Wymowa", ocena: 3 },
+  { nazwa: "IPA pronunciation", opis: "Vocabulary.com: symbole IPA z przykładowymi słowami", url: "https://www.vocabulary.com/resources/ipa-pronunciation/", grupa: "Wymowa" },
   { nazwa: "Frequency List", opis: "Najczęściej używane słowa w języku angielskim", url: "https://frequencylist.com/", grupa: "Słownictwo i zwroty" },
-  { nazwa: "Essential English Phrases", opis: "25 najbardziej przydatnych zwrotów po angielsku", url: "https://www.lsi.edu/en/essential-en-phrases", grupa: "Słownictwo i zwroty" }
+  { nazwa: "Essential English Phrases", opis: "25 najbardziej przydatnych zwrotów po angielsku", url: "https://www.lsi.edu/en/essential-en-phrases", grupa: "Słownictwo i zwroty" },
+  { nazwa: "Hobbies and free time", opis: "Słownictwo A2: hobby i czas wolny, z ćwiczeniami", url: "https://test-english.com/vocabulary/a2/hobbies-and-free-time-a2-english-vocabulary/", grupa: "Test-English" },
+  { nazwa: "Holidays", opis: "Słownictwo A2: wakacje i wyjazdy, z ćwiczeniami", url: "https://test-english.com/vocabulary/a2/holidays-a2-english-vocabulary/", grupa: "Test-English" },
+  { nazwa: "Giving directions", opis: "Słownictwo A2: jak wskazać drogę, z ćwiczeniami", url: "https://test-english.com/vocabulary/a2/giving-directions-a2-english-vocabulary/", grupa: "Test-English" },
+  { nazwa: "Everyday problems and solutions", opis: "Słownictwo A2: codzienne problemy i ich rozwiązania", url: "https://test-english.com/vocabulary/a2/everyday-problems-and-solutions-a2-english-vocabulary/", grupa: "Test-English" },
+  { nazwa: "Present simple vs continuous", opis: "Gramatyka A2: wyjaśnienie i ćwiczenia", url: "https://test-english.com/grammar-points/a2/present-simple-continuous/", grupa: "Test-English" },
+  { nazwa: "Home sweet home", opis: "Learning Hub: rozmowa o domu i mieszkaniu", url: "https://learnenglish.britishcouncil.org/free-resources/learning-hub/discussions/home-sweet-home", grupa: "British Council" },
+  { nazwa: "Irregular verbs", opis: "Czasowniki nieregularne: wyjaśnienie i ćwiczenia", url: "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs", grupa: "British Council" },
+  { nazwa: "The Fact Site", opis: "Ciekawostki na każdy temat, dobre na start rozmowy", url: "https://www.thefactsite.com/", grupa: "Ciekawostki do rozmowy", ocena: 1 },
+  { nazwa: "151 fun facts", opis: "BBC Science Focus: zaskakujące fakty naukowe", url: "https://www.sciencefocus.com/science/fun-facts", grupa: "Ciekawostki do rozmowy", ocena: 1 },
+  { nazwa: "Common misconceptions", opis: "Wikipedia: popularne mity i błędne przekonania", url: "https://en.wikipedia.org/wiki/List_of_common_misconceptions", grupa: "Ciekawostki do rozmowy", ocena: 1 },
+  { nazwa: "Bizarre English facts", opis: "55 dziwnych faktów o języku angielskim", url: "https://oxfordlanguageclub.com/page/blog/55-bizarre-english-language-facts", grupa: "Ciekawostki do rozmowy" }
+];
+
+/* ================================================================
+   UCZNIOWIE: imię i link do arkusza Google z wyrażeniami
+   Uzupełnia się sam: przycisk zapisu przy wyborze ucznia (zakładka Wyrażenia) zapisuje nowy plik.
+   Gdy przeglądarka zapomni uczniów, IdeaBox odtworzy ich stąd i pobierze ich listy z arkuszy.
+   ================================================================ */
+const UCZNIOWIE = [
 ];
 
 /* ================================================================
@@ -1650,32 +1858,40 @@ const SCHEMAT = {
   kroki: [
     {
       nr: "1", nazwa: "Rozmowa na start", ikona: "dymki", kolor: "#f26a1b",
-      opis: "„Co ostatnio u Ciebie?”, „Kiedy ostatnio przydałby Ci się angielski?” itp."
+      punkty: [
+        "Co udało Ci się ostatnio osiągnąć po angielsku?",
+        "Czy zbliża się coś, przy czym przyda się angielski: wyjazd, rozmowa, egzamin?",
+        "Jeśli chodzisz do szkoły: co ostatnio było na angielskim?"
+      ]
     },
     {
       nr: "2", nazwa: "Powtórka", ikona: "powtorz", kolor: "#0f9d8f",
-      opis: "Wracamy do poprzedniej lekcji w formie różnych krótkich zadań."
+      opis: "Losuję w Idea Box wyrażenia z poprzednich lekcji, tyle, ile tego dnia potrzebujesz, a Ty przypominasz je sobie z pamięci."
     },
     {
-      nr: "3", nazwa: "Główna część", dopisek: "jedna ścieżka albo obie", ikona: "klocki", kolor: "#7048e8",
+      nr: "3", nazwa: "Główna część", dopisek: "za każdym razem inna", ikona: "klocki", kolor: "#7048e8",
+      opis: "Dopasowana do tego, czego teraz potrzebujesz. To, czego nie znasz, trafia do notatek.",
       sciezki: [
-        { nazwa: "Z Twojego życia", opis: "to, co opowiadasz, przekładamy na angielski i budujemy z tego tekst, najczęściej dialog, który potem trafia do znikających słów." },
-        { nazwa: "Z gotowych materiałów", opis: "ćwiczenie, gra, nagranie albo tekst (np. z BBC Learning English, Macaroni Story, Fix My Sentence, worksheet). To, czego nie znasz, zapisujemy w Translations i Questions & Answers." }
+        { nazwa: "Z Twojego życia", opis: "to, co opowiadasz, przekładamy na angielski i budujemy z tego tekst, np. dialog." },
+        { nazwa: "Z przygotowanych materiałów", opis: "worksheet, gra, nagranie albo tekst, które przygotowuję przed lekcją specjalnie pod Ciebie." },
+        { nazwa: "Z tego, co przed Tobą", opis: "przygotowanie do konkretnej sytuacji: wyjazdu, rozmowy o pracę, prezentacji albo sprawdzianu." }
       ]
     },
     {
       nr: "4", nazwa: "Utrwalanie", ikona: "kotwica", kolor: "#0b86d1",
       punkty: [
-        "[Znikające słowa](https://english-robert.github.io/angielski/dialog-generator.html): odtwarzamy tekst z lekcji z coraz większą liczbą luk (gdy powstał tekst).",
-        "Powtórka tego, co zapisaliśmy w notatkach."
+        "[Znikające słowa](https://english-robert.github.io/angielski/dialog-generator.html): odtwarzasz tekst z lekcji z coraz większą liczbą luk.",
+        "**Stop & Recall:** zatrzymujemy się, a Ty przypominasz sobie z pamięci, co dziś było nowe.",
+        "**Eliciting:** naprowadzam Cię pytaniami i podpowiedziami, a zwroty z lekcji przypominasz sobie bez gotowej odpowiedzi."
       ]
     },
     {
       nr: "5", nazwa: "Zamknięcie", ikona: "flaga", kolor: "#d6336c",
       punkty: [
+        "Krótkie podsumowanie: co dziś robiliśmy.",
+        "**Co było dziś najbardziej przydatne?**",
         "Twoje pytania do mnie.",
-        "Co było dziś najbardziej przydatne?",
-        "Co robimy na następnej lekcji (ogólny dział tematyczny lub konkretne zagadnienie)?"
+        "Jeśli mamy pomysł: co robimy na następnej lekcji."
       ]
     }
   ]
@@ -1808,6 +2024,15 @@ const ICONS={
   bez_gwiazdek:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/><path d="M4 3.5l16 17"/>',
   oko_off:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   luka:'<path d="M7 4H3v16h4M17 4h4v16h-4"/>',
+  litery:'<path d="M3 17 7.5 6 12 17M4.8 13h5.4"/><path d="M15 17h6"/>',
+  polowa:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  test:'<rect x="5" y="3.5" width="14" height="17.5" rx="2.5"/><path d="M9 3.5V6h6V3.5"/><path d="M8.5 13.5l2.2 2.2 4.8-5"/>',
+  reka:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 10.5V6a1.5 1.5 0 0 1 3 0v7.5c0 4-2.6 7-6.5 7-2.8 0-4.6-1.6-5.7-4L3.4 13a1.5 1.5 0 0 1 2.6-1.5L8 14"/>',
+  znacznik:'<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/>',
+  dopasuj:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/>',
+  arkusz:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 9v12"/>',
+  odswiez:'<path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/>',
+  kielek:'<path d="M12 21v-8"/><path d="M12 13C12 8 8.5 5 3.5 5c0 5 3.5 8 8.5 8z"/><path d="M12 15c0-4.5 3-7.5 8.5-7.5 0 4.5-3 7.5-8.5 7.5z"/>',
   flaga:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
   kolo_ratunkowe:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
   kostka:'<rect x="3" y="3" width="18" height="18" rx="4.5"/><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g>',
@@ -1831,7 +2056,6 @@ const ICONS={
   stop:'<path d="M8.3 2.5h7.4l5.8 5.8v7.4l-5.8 5.8H8.3l-5.8-5.8V8.3z"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
   glosnik:'<path d="M4 9.5h3.5L13 5v14l-5.5-4.5H4z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   pobierz:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
-  wczytaj:'<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   warstwy:'<path d="M12 3 2 8l10 5 10-5z"/><path d="M2 12.5l10 5 10-5"/><path d="M2 17l10 5 10-5"/>',
   bez_opanowanych:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/><path d="M4.5 4.5l15 15"/>',
   glosnik_off:'<path d="M4 9.5h3.5L13 5v14l-5.5-4.5H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>'};
@@ -1852,7 +2076,7 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const md=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const pt=(a,r)=>[CX+r*Math.sin(a*Math.PI/180),CY-r*Math.cos(a*Math.PI/180)];
 const split=s=>{if(s.includes('|'))return s.split('|');if(s.length<=15||!s.includes(' '))return[s];const w=s.split(' ');let b,d=1e9;for(let i=1;i<w.length;i++){const x=w.slice(0,i).join(' '),y=w.slice(i).join(' '),m=Math.max(x.length,y.length);if(m<d){d=m;b=[x,y]}}return b};
 const setVars=(el,a,keys=['c','d','l','m'])=>keys.forEach(k=>el.style.setProperty('--'+k,a[k]));
@@ -1910,9 +2134,10 @@ const SND=(()=>{
 
 /* iskry (gwiazdki) wylatujące z punktu x, y */
 const SPARK_C=['#ffd23f','#ffffff','#ff8fab','#7dd3fc','#a3e635','#ff9f1c'];
-/* warstwa na całą wysokość strony: gwiazdki zostają przy elemencie, także podczas przewijania */
+/* warstwa na cały ekran, poza <body>: współrzędne z getBoundingClientRect są w pikselach okna,
+   więc warstwa nie może być powiększona razem ze stroną („Dopasuj do ekranu”) */
 function sparkLayer(){
-  let l=$('sparks');if(!l){l=document.createElement('div');l.id='sparks';l.className='sparks';document.body.appendChild(l)}
+  let l=$('sparks');if(!l){l=document.createElement('div');l.id='sparks';l.className='sparks';document.documentElement.appendChild(l)}
   return l;
 }
 function burst(x,y,n=16){
@@ -2142,15 +2367,47 @@ const closeStop=()=>{if(!stopOv.hidden)SND.close();closeLayer(stopOv)};
    ================================================================ */
 const loadJSON=(k,d)=>{try{return JSON.parse(store.get(k))||d}catch(e){return d}};
 /* profile uczniów: każdy ma własną listę, gwiazdki, historię i wybór lekcji (pierwszy profil używa starych kluczy) */
-let PROFS=loadJSON('ruletka-profile',[{id:'p1',name:'Uczeń 1'}]),PROF=store.get('ruletka-profil')||'p1';
-if(!PROFS.some(p=>p.id===PROF))PROF=PROFS[0].id;
 const KEYFOR=(id,k)=>id==='p1'?k:k+'@'+id;
+let PROFS=loadJSON('ruletka-profile',null),PROF=store.get('ruletka-profil')||'p1';
+/* uczniowie zapisani w pliku: brakujący wracają (pierwszy na miejsce pustego profilu startowego),
+   a uczeń bez linku w przeglądarce dostaje link z pliku */
+if(!PROFS||!PROFS.length)PROFS=UCZNIOWIE.length?[]:[{id:'p1',name:'Uczeń 1'}];
+UCZNIOWIE.forEach((u,j)=>{
+  let p=PROFS.find(x=>x.name.toLowerCase()===u.imie.toLowerCase());
+  if(!p){p={id:PROFS.length?'p'+Date.now().toString(36)+j:'p1',name:u.imie};PROFS.push(p)}
+  if(u.arkusz&&!store.get(KEYFOR(p.id,'ruletka-arkusz')))store.set(KEYFOR(p.id,'ruletka-arkusz'),u.arkusz);
+});
+store.set('ruletka-profile',JSON.stringify(PROFS));
+if(!PROFS.some(p=>p.id===PROF))PROF=PROFS[0].id;
 const PK=k=>KEYFOR(PROF,k);
-const PROF_KEYS=['ruletka-wyrazenia','ruletka-gwiazdki','ruletka-gwiazdki-poprz','ruletka-wylosowane','ruletka-lekcje'];
-const E={items:[],lessons:[],tags:[],sel:new Set(loadJSON(PK('ruletka-lekcje'),[])),filter:'all',
+/* ---------- zapis pliku HTML ----------
+   Nowy plik = źródło strony z chwili wczytania (SRC) z aktualnymi listami STRONY i UCZNIOWIE.
+   Chrome pozwala od razu nadpisać stary plik, inne przeglądarki pobierają nowy. FILE: to, co jest już w pliku. */
+const FILE={strony:STRONY,ucz:UCZNIOWIE};
+const uczNow=()=>PROFS.map(p=>{const u={imie:p.name},a=store.get(KEYFOR(p.id,'ruletka-arkusz'));if(a)u.arkusz=a;return u});
+/* czerwona kropka na przycisku zapisu, gdy uczniowie albo linki różnią się od pliku (nie przy pierwszym uruchomieniu bez linków) */
+const uDirty=()=>{const n=uczNow();return(FILE.ucz.length||n.some(u=>u.arkusz))&&JSON.stringify(n)!==JSON.stringify(FILE.ucz)};
+function fileUI(){const d=uDirty(),b=$('profSave');b.classList.toggle('bad',d);b.title='Zapisz uczniów i ich linki w pliku HTML'+(d?' (są zmiany, których nie ma w pliku)':'')}
+const jsList=(name,list,ks)=>`const ${name} = [\n${list.map(l=>'  { '+ks.filter(k=>l[k]).map(k=>`${k}: ${JSON.stringify(l[k])}`).join(', ')+' }').join(',\n')}${list.length?'\n':''}];`;
+const fileHTML=()=>SRC.replace(/const STRONY = \[[\s\S]*?\n\];/,()=>jsList('STRONY',LINKS,['nazwa','opis','url','grupa','ocena']))
+  .replace(/const UCZNIOWIE = \[[\s\S]*?\n\];/,()=>jsList('UCZNIOWIE',uczNow(),['imie','arkusz']));
+async function fileSave(){
+  const html=fileHTML();
+  try{
+    if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:'idea-box.html',types:[{description:'Strona HTML',accept:{'text/html':['.html']}}]});const w=await h.createWritable();await w.write(html);await w.close()}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='idea-box.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    FILE.strony=LINKS.map(l=>({...l}));FILE.ucz=uczNow();lRender();fileUI();
+    SND.ding();toast('Zapisano plik. Od teraz otwieraj ten nowy plik.');
+  }catch(err){if(err.name!=='AbortError')toast('Nie udało się zapisać pliku.',true)}
+}
+const PROF_KEYS=['ruletka-wyrazenia','ruletka-gwiazdki','ruletka-gwiazdki-poprz','ruletka-wylosowane','ruletka-lekcje','ruletka-powtorki','ruletka-arkusz','ruletka-arkusz-czas','ruletka-stany'];
+const DENS=[.25,.5,.75];
+/* gm: wylosowane luki każdego wyrażenia; zostają przy odświeżaniu listy, zmieniają się przy nowym losowaniu i zmianie zasłony */
+const E={items:[],lessons:[],tags:[],sel:new Set(loadJSON(PK('ruletka-lekcje'),[])),filter:store.get('ruletka-rodzaj')||'all',
   lang:store.get('ruletka-kierunek')==='en'?'en':'pl',view:'draw',
-  cover:['none','gap','all'].find(c=>c===store.get('ruletka-zaslona4'))||'all',
-  used:new Set(),from:store.get('ruletka-losuj-z')||'all',gaps:Math.max(1,Math.min(9,parseInt(store.get('ruletka-luki'),10)||1)),deck:null,deal:0,undo:[],stars:[],last:loadJSON(PK('ruletka-gwiazdki-poprz'),[]),cur:-1,busy:false,hist:[],col:0};
+  cover:['none','first','gap','all'].find(c=>c===store.get('ruletka-zaslona4'))||'all',
+  used:new Set(),fl:flLoad(),dens:DENS.find(d=>d===+store.get('ruletka-gestosc'))||.5,gm:new Map(),
+  mk:loadJSON(PK('ruletka-stany'),{}),deck:null,deal:0,undo:[],stars:[],last:loadJSON(PK('ruletka-gwiazdki-poprz'),[]),cur:-1,busy:false,hist:[],col:0};
 const keyOf=o=>o.q?'Q\t'+o.q:o.pl+'\t'+o.en;
 /* gwiazdki i historia są zapisywane po treści, więc przetrwają zamknięcie pliku i zmiany listy */
 const keysOf=a=>a.map(i=>keyOf(E.items[i]));
@@ -2163,8 +2420,8 @@ const isSentence=s=>{let t=s.trim(),p;do{p=t;t=t.replace(/\s*(\[[^\]]*\]|\/[^\/\
 const SENT_TAG=/^(zdanie|zdania|sentence)$/i,OTHER_TAG=/^(inne|wyra[zż]enie|expression|phrase)$/i;
 const HEADER=/^(pl|polski|polish|en|eng|ang|angielski|english|tag|tagi|typ|stan|status|gwiazdka)$/i;
 const QTAG=/^(q|pytanie|pytania|question)$/i;
-const ST_REV=/^(do powt[oó]rki|powt[oó]rka|review)$/i,ST_OK=/^(opanowane|opanowany|opanowana|mastered|ok)$/i;
-const ST_TXT={rev:'do powtórki',ok:'opanowane'};
+const ST_REV=/^(do powt[oó]rki|powt[oó]rka|review)$/i,ST_MID=/^(prawie|almost)$/i,ST_OK=/^(opanowane|opanowany|opanowana|mastered|ok)$/i;
+const ST_TXT={rev:'do powtórki',mid:'prawie',ok:'opanowane'};
 const Q_COLOR='#0b86d1',TAG_COLORS=['#0f9d8f','#e8590c','#d6336c','#4c6ef5','#2b8a3e','#ae3ec9','#9c6644'];
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const tagColor=t=>t==='Q'?Q_COLOR:TAG_COLORS[E.tags.indexOf(t)%TAG_COLORS.length];
@@ -2182,11 +2439,11 @@ function eParse(){
     let o;
     if(isQ){if(!r[0])return;o={q:r[0],a:r[1]||'',tag:'Q'}}
     else{o=r[1]?{pl:r[0],en:r[1]}:{pl:'',en:r[0]||r[1]};if(!o.en)return;o.tag=tag;if(tag&&!tags.includes(tag))tags.push(tag)}
-    const st=r[3]||'';o.st=ST_REV.test(st)?'rev':ST_OK.test(st)?'ok':'';
+    const st=r[3]||'';o.st=ST_REV.test(st)?'rev':ST_MID.test(st)?'mid':ST_OK.test(st)?'ok':'';
     if(cur<0){lessons.push({name:'Bez lekcji',n:0});cur=0}
     o.les=cur;o.line=ln;o.s=!o.q&&(forced??isSentence(o.en));lessons[cur].n++;items.push(o);
   });
-  E.items=items;E.lessons=lessons;E.tags=tags;E.deck=null;E.undo=[];
+  E.items=items;E.lessons=lessons;E.tags=tags;E.deck=null;E.undo=[];E.gm.clear();
   const names=new Set(lessons.map(l=>l.name));[...E.sel].forEach(n=>{if(!names.has(n))E.sel.delete(n)});
   E.used.clear();E.stars=keysToIdx(prevS);E.hist=keysToIdx(prevH);eMarksUI();
   if(E.cur>=items.length)E.cur=-1;
@@ -2198,14 +2455,23 @@ const kindOf=o=>o.q?'q':o.s?'sent':'other';
 const fits=(o,f)=>f==='all'||(f.startsWith('t:')?o.tag===f.slice(2):kindOf(o)===f);
 const ePool=()=>E.items.map((_,i)=>i).filter(i=>inLesson(E.items[i])&&fits(E.items[i],E.filter));
 const eTexts=o=>{if(o.q)return{main:o.q,other:o.a};const m=(E.lang==='pl'&&o.pl)?o.pl:o.en;return{main:m,other:m===o.en?o.pl:o.en}};
-const FROM={all:()=>true,noOk:i=>E.items[i].st!=='ok',rev:i=>E.items[i].st==='rev',ok:i=>E.items[i].st==='ok',star:i=>E.stars.includes(i)};
-if(!FROM[E.from])E.from='all';
-const drawPool=()=>ePool().filter(FROM[E.from]||FROM.all);
+/* filtry „Losuj z” łączą się ze sobą:
+   status: „Bez opanowanych” albo dowolny zestaw z „Do powtórki”, „Prawie”, „Opanowane” (wyrażenie pasuje do któregokolwiek);
+   gwiazdka i historia: dodatkowe zawężenie (wyrażenie musi mieć gwiazdkę / być w historii); „Wszystkie” czyści filtry */
+const ST_F={noOk:o=>o.st!=='ok',rev:o=>o.st==='rev',mid:o=>o.st==='mid',ok:o=>o.st==='ok'};
+function flLoad(){
+  const f=loadJSON('ruletka-filtry',null);if(f&&Array.isArray(f.st))return{st:f.st.filter(k=>k in ST_F),star:!!f.star,hist:!!f.hist};
+  const o=store.get('ruletka-losuj-z');return{st:/^(noOk|rev|mid|ok)$/.test(o)?[o]:[],star:o==='star',hist:o==='hist'};
+}
+const pass=(i,f=E.fl)=>(!f.st.length||f.st.some(k=>ST_F[k](E.items[i])))&&(!f.star||E.stars.includes(i))&&(!f.hist||E.hist.includes(i));
+const flKeys=()=>[...E.fl.st,E.fl.star&&'star',E.fl.hist&&'hist'].filter(Boolean);
+const drawPool=()=>ePool().filter(i=>pass(i));
 const segOn=(box,attr,val)=>[...box.children].forEach(x=>x.classList.toggle('on',x.dataset[attr]===val));
 
-/* filtry: rodzaje + tagi (z kolorową kropką); liczą tylko wybrane lekcje */
+/* filtry: rodzaje + tagi (z kolorową kropką). Liczba przy każdej opcji = ile wyrażeń dałby ten wybór
+   razem z pozostałymi filtrami (lekcje i status), więc liczby zawsze zgadzają się z tym, co widać */
 function eFilters(){
-  const vis=E.items.filter(inLesson),n=f=>vis.filter(o=>fits(o,f)).length;
+  const vis=E.items.filter((o,i)=>inLesson(o)&&pass(i)),n=f=>vis.filter(o=>fits(o,f)).length;
   const opts=[['all','Wszystko'],['sent','Zdania'],['other','Inne']];
   if(E.items.some(o=>o.q))opts.push(['q','Pytania','Q']);
   E.tags.forEach(t=>opts.push(['t:'+t,cap(t),t]));
@@ -2223,34 +2489,39 @@ function eLessons(){
   $('lesAll').innerHTML=row(!E.sel.size,'','Wszystkie lekcje',E.items.length);
   list.innerHTML=L.slice().reverse().map(l=>row(E.sel.has(l.name),l.name,esc(l.name),l.n)).join('');
   list.scrollTop=top;$('lesSearch').hidden=L.length<=8;lesFilter();
-  eFilters();eMarksUI();if(E.view!=='draw')eBrowse();
+  eMarksUI();if(E.view!=='draw')eBrowse();
 }
 function lesFilter(){const q=$('lesSearch').value.trim().toLowerCase();[...$('lesList').children].forEach(b=>{b.hidden=!!q&&!b.dataset.n.toLowerCase().includes(q)})}
 function lesOpen(open){$('lesMenu').hidden=!open;$('lesDD').classList.toggle('open',open);$('lesBtn').setAttribute('aria-expanded',open);if(open&&!$('lesSearch').hidden)$('lesSearch').focus()}
 
 /* ---------- zasłona i luka odsłaniane literami ---------- */
 const scratch=t=>`<span class="sc" data-t="${esc(t)}"><span class="sv"></span><span class="sh">${esc(t)}</span></span>`;
-/* losuje n słów na luki: najpierw takie, które mają co najmniej 3 litery lub cyfry */
-function pickGaps(t,n){
+/* liczba luk rośnie z długością: E.dens to część słów, którą zasłaniamy (co najmniej jedno słowo);
+   najpierw losuje słowa, które mają co najmniej 3 litery lub cyfry */
+function pickGaps(t){
   const w=t.split(/(\s+)/),idx=w.map((x,i)=>i).filter(i=>/\S/.test(w[i])),big=idx.filter(i=>(w[i].match(/[\p{L}\p{N}]/gu)||[]).length>=3);
-  return new Set([...shuffle(big),...shuffle(idx.filter(i=>!big.includes(i)))].slice(0,n));
+  return new Set([...shuffle(big),...shuffle(idx.filter(i=>!big.includes(i)))].slice(0,Math.max(1,Math.round(idx.length*E.dens))));
 }
+const gapsOf=(i,t)=>{if(!E.gm.has(i))E.gm.set(i,pickGaps(t));return E.gm.get(i)};
+/* słowo bez interpunkcji z przodu i z tyłu: [przed, rdzeń, po] */
+const wordParts=x=>(x.match(/^([^\p{L}\p{N}]*)(.+?)([^\p{L}\p{N}]*)$/u)||['','',x,'']).slice(1);
 /* tekst z zasłoniętymi słowami (interpunkcja zostaje widoczna) */
 const gapped=(t,gs)=>t.split(/(\s+)/).map((x,i)=>{
   if(!gs.has(i))return esc(x);
-  const m=x.match(/^([^\p{L}\p{N}]*)(.+?)([^\p{L}\p{N}]*)$/u)||['','',x,''];
-  return esc(m[1])+scratch(m[2])+esc(m[3]);
+  const[a,w,b]=wordParts(x);return esc(a)+scratch(w)+esc(b);
 }).join('');
-/* odpowiedź według trybu: luka i zasłona zawsze w części angielskiej, polska zostaje odkryta;
-   przy pytaniach (Q) zasłonięta jest odpowiedź */
-function answerHTML(o,mode){
-  const{main,other}=eTexts(o);let L=esc(main),R=esc(other||'');
-  if(mode==='none')return[L,R];
-  if(o.q){if(other)R=scratch(other);return[L,R]}
-  const enLeft=main===o.en;
-  if(mode==='all'){if(enLeft)L=scratch(o.en);else R=scratch(o.en);return[L,R]}
-  const g=pickGaps(o.en,E.gaps);
-  if(g.size){if(enLeft)L=gapped(o.en,g);else R=gapped(o.en,g)}
+/* pierwsze litery: z każdego słowa widać pierwszą literę, reszta jest zasłonięta (słowa jednoliterowe zostają odkryte) */
+const firstLetters=t=>t.split(/(\s+)/).map(x=>{
+  const[a,w,b]=wordParts(x);if([...w].length<2)return esc(x);
+  const f=[...w][0];return esc(a+f)+scratch(w.slice(f.length))+esc(b);
+}).join('');
+/* odpowiedź według trybu: zasłona zawsze w części angielskiej (polska zostaje odkryta),
+   a przy pytaniach (Q) w odpowiedzi */
+function answerHTML(i){
+  const o=E.items[i],{main,other}=eTexts(o),t=o.q?o.a:o.en;let L=esc(main),R=esc(other||'');
+  if(E.cover==='none'||!t)return[L,R];
+  const h=E.cover==='all'?scratch(t):E.cover==='first'?firstLetters(t):gapped(t,gapsOf(i,t));
+  if(!o.q&&main===o.en)L=h;else R=h;
   return[L,R];
 }
 /* przeciąganie po zasłonie odsłania litery, a przeciąganie z powrotem po odsłoniętych je zasłania;
@@ -2298,29 +2569,59 @@ document.addEventListener('keydown',e=>{
   scShow(sc,(+sc.dataset.k||0)+1);
   if(scDone(sc))setAct(nextSc(sc));else SND.scratch();
 });
+/* przeciąganie: zaczyna się na zasłonie albo w dowolnym miejscu wiersza lub karty, w której jest coś zasłoniętego;
+   scr.lx/ly = ostatni sprawdzony punkt, scr.hit = zasłony napoczęte w tym ruchu */
 let scr=null;
-document.addEventListener('pointerdown',e=>{const sc=e.target.closest('.sc');if(!sc||e.button)return;e.preventDefault();setAct(scDone(sc)?null:sc);scr={sc,x:e.clientX,y:e.clientY,moved:false}});
+document.addEventListener('pointerdown',e=>{
+  if(e.button)return;const sc=e.target.closest('.sc'),box=!sc&&!e.target.closest('button,.pop')&&e.target.closest('.b-row,.e-card,.b-card');
+  if(!sc&&!(box&&hasCover(box)))return;
+  e.preventDefault();if(sc)setAct(scDone(sc)?null:sc);
+  scr={sc,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,hit:new Set()};
+});
+/* jeden punkt drogi kursora; zwraca true, gdy odsłoniła się nowa litera.
+   Zasłanianie z powrotem działa tylko przy ruchu w lewo, więc szybki ruch w prawo nigdy nie zasłania tego, co już odsłonięte */
+function scrubAt(x,y,left){
+  const c=caretAt(x,y);if(!c||c[0].nodeType!==3)return false;
+  const el=c[0].parentNode,sc=el.parentNode;
+  if(el.classList.contains('sv')){if(left)scCover(sc,c[1]);return false}
+  if(!el.classList.contains('sh'))return false;
+  const before=+sc.dataset.k||0;scShow(sc,before+c[1]);scr.hit.add(sc);return(+sc.dataset.k||0)>before;
+}
+/* zasłona, którą kursor już minął (w prawo w tym samym wierszu albo w dół do kolejnego) */
+const scPassed=(sc,x,y)=>{const r=[...sc.getClientRects()].pop();return!!r&&(y>r.bottom+4||(y>=r.top&&y<=r.bottom&&x>r.right))};
 document.addEventListener('pointermove',e=>{
   if(!scr)return;
   if(Math.abs(e.clientX-scr.x)+Math.abs(e.clientY-scr.y)>4)scr.moved=true;
-  const c=caretAt(e.clientX,e.clientY);if(!c||c[0].nodeType!==3)return;
-  const sh=c[0].parentNode;
-  /* kursor nad odsłoniętą częścią: zasłona wraca do tego miejsca */
-  if(sh.classList.contains('sv')){scCover(sh.parentNode,c[1]);return}
-  if(!sh.classList.contains('sh'))return;
-  const before=+sh.parentNode.dataset.k||0;scShow(sh.parentNode,before+c[1]);if((+sh.parentNode.dataset.k||0)>before&&!scDone(sh.parentNode))SND.scratch();
+  /* wszystkie punkty ruchu (także te, które przeglądarka połączyła), a między nimi co 4 px, żeby szybki ruch niczego nie przeskoczył */
+  const pts=e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e];
+  let got=false;
+  pts.forEach(p=>{
+    const dx=p.clientX-scr.lx,dy=p.clientY-scr.ly,n=Math.min(80,Math.ceil(Math.hypot(dx,dy)/4));
+    for(let s=1;s<=n;s++)got=scrubAt(scr.lx+dx*s/n,scr.ly+dy*s/n,dx<0)||got;
+    scr.lx=p.clientX;scr.ly=p.clientY;
+  });
+  /* napoczęta zasłona, którą kursor minął, odsłania się do końca: nie zostają po niej pojedyncze litery */
+  scr.hit.forEach(sc=>{if(document.contains(sc)&&!scDone(sc)&&scPassed(sc,scr.lx,scr.ly)){scShow(sc,Infinity);got=false}});
+  if(got)SND.scratch();
 });
-document.addEventListener('pointerup',()=>{if(!scr)return;if(!scr.moved){scShow(scr.sc,(+scr.sc.dataset.k||0)+1);if(!scDone(scr.sc))SND.scratch()}scr=null});
+document.addEventListener('pointerup',()=>{if(!scr)return;if(!scr.moved&&scr.sc){scShow(scr.sc,(+scr.sc.dataset.k||0)+1);if(!scDone(scr.sc))SND.scratch()}scr=null});
 /* prawy przycisk myszy na zasłonie: jedna litera z powrotem */
 document.addEventListener('contextmenu',e=>{const sc=e.target.closest('.sc');if(!sc)return;e.preventDefault();scCover(sc,(+sc.dataset.k||0)-1)});
 document.addEventListener('dblclick',e=>{const sc=e.target.closest('.sc');if(sc)scShow(sc,Infinity)});
 
-/* ---------- oznaczenia: gwiazdka, do powtórki, opanowane ---------- */
+/* ---------- oznaczenia: gwiazdka, do powtórki, prawie, opanowane ---------- */
 const starred=i=>E.stars.includes(i);
-const MK=[['star','gwiazdka','Dodaj gwiazdkę','Usuń gwiazdkę'],['rev','powtorz','Do powtórki','Usuń „do powtórki”'],['ok','zaznaczone','Opanowane','Usuń „opanowane”']];
+const MK=[['star','gwiazdka','Dodaj gwiazdkę','Usuń gwiazdkę'],['rev','powtorz','Do powtórki','Usuń „do powtórki”'],['mid','polowa','Prawie: odpowiedź częściowo dobra','Usuń „prawie”'],['ok','zaznaczone','Opanowane','Usuń „opanowane”']];
 const isOn=(i,k)=>k==='star'?starred(i):E.items[i].st===k;
 const marksInner=i=>MK.map(([k,ic,t0,t1])=>{const on=isOn(i,k),t=on?t1:t0;return`<button class="mk mk-${k}${on?' on':''}" data-mk="${k}" title="${esc(t)}" aria-label="${esc(t)}" aria-pressed="${on}">${ico(ic)}</button>`}).join('');
 const marks=i=>`<div class="mk-box">${marksInner(i)}</div>`;
+/* w wierszach przeglądu i historii: jeden przycisk z obecnym stanem (status i gwiazdka);
+   klik wysuwa obok pasek ikon oznaczeń. Bez oznaczeń przycisk pokazuje blady znacznik */
+const mkTgInner=i=>{const o=E.items[i],s=MK.find(([k])=>k===o.st);
+  return(s?`<span class="mk-${s[0]} on">${ico(s[1])}</span>`:'')+(starred(i)?`<span class="mk-star on">${ico('gwiazdka')}</span>`:'')+(s||starred(i)?'':ico('znacznik'))};
+const markMenu=i=>`<div class="mk-dd"><button class="mk-tg" title="Oznacz" aria-label="Oznacz" aria-haspopup="true" aria-expanded="false">${mkTgInner(i)}</button></div>`;
+/* odświeża oznaczenia jednego wyrażenia wszędzie, gdzie jest na ekranie */
+const paintMarks=i=>{document.querySelectorAll(`[data-i="${i}"] .mk-box`).forEach(b=>{b.innerHTML=marksInner(i)});document.querySelectorAll(`[data-i="${i}"] .mk-tg`).forEach(b=>{b.innerHTML=mkTgInner(i)})};
 /* stan zapisuje się w 4. kolumnie danych, więc „Kopiuj” oddaje listę razem z oznaczeniami */
 function writeStatus(o){
   const t=$('dText'),lines=t.value.split(/\r?\n/),cols=lines[o.line].split('\t');
@@ -2331,16 +2632,28 @@ function writeStatus(o){
 }
 function eMark(i,k){
   if(k==='star'){const on=!starred(i);E.stars=E.stars.filter(x=>x!==i);if(on)E.stars.push(i);saveMarks()}
-  else{const o=E.items[i];o.st=o.st===k?'':k;writeStatus(o)}
+  /* status zapisuje się też w E.mk (po treści), żeby pobranie z arkusza go nie nadpisało */
+  else{const o=E.items[i];o.st=o.st===k?'':k;writeStatus(o);E.mk[keyOf(o)]=o.st;store.set(PK('ruletka-stany'),JSON.stringify(E.mk))}
   isOn(i,k)?(k==='star'?SND.ding():k==='ok'?SND.ok():SND.pop()):SND.soft();
-  document.querySelectorAll(`[data-i="${i}"] .mk-box`).forEach(b=>{b.innerHTML=marksInner(i)});
-  eMarksUI();
-  if(E.view!=='draw'&&!FROM[E.from](i))eBrowse();
+  paintMarks(i);eMarksUI();
+  if(E.view==='browse'&&!pass(i))bDrop(i);
+}
+/* w przeglądzie wyrażenie, które przestało pasować do filtra, znika samo: reszta listy (z odsłoniętymi lukami) zostaje */
+function bDrop(i){
+  const r=$('eList').querySelector(`.b-row[data-i="${i}"]`),g=r&&r.closest('.b-group');if(!r)return;
+  r.remove();
+  if(g){const n=g.querySelectorAll('.b-row').length,c=g.querySelector('.b-les .d-count');if(!n)g.remove();else if(c)c.textContent=n}
+  if(!$('eList').querySelector('.b-row'))eBrowse();
 }
 function eMarksUI(){
   $('eClear').disabled=!E.stars.length;$('eRestore').disabled=!(E.last&&E.last.length);
-  const vis=ePool();[['eFromAll','all'],['eFromNoOk','noOk'],['eFromRev','rev'],['eFromOk','ok'],['eFromStar','star']].forEach(([id,k])=>{$(id).textContent=vis.filter(FROM[k]).length});
-  segOn($('eFrom'),'from',E.from);
+  /* liczba przy filtrze = ile wyrażeń zostałoby z tym filtrem (status: zamiast obecnego statusu) razem z pozostałymi */
+  const vis=ePool(),f=E.fl,cnt=g=>vis.filter(i=>pass(i,g)).length;
+  $('eFromAll').textContent=vis.length;
+  Object.keys(ST_F).forEach(k=>{$('eFrom'+cap(k)).textContent=cnt({...f,st:[k]})});
+  $('eFromStar').textContent=cnt({...f,star:true});$('eFromHist').textContent=cnt({...f,hist:true});
+  const on=flKeys();[...$('eFrom').children].forEach(b=>{const k=b.dataset.from,a=k==='all'?!on.length:on.includes(k);b.classList.toggle('on',a);b.setAttribute('aria-pressed',a)});
+  eFilters();
   const h=E.hist.filter(i=>E.items[i]).length;$('eHistCnt').textContent=h;$('eHistClear').disabled=$('eHistPrint').disabled=!h;$('eUndo').disabled=!E.undo.length;
 }
 /* „Usuń wszystkie gwiazdki” zapamiętuje je, żeby dało się je przywrócić */
@@ -2351,9 +2664,52 @@ function eRestore(){
   E.stars=[...E.stars,...keysToIdx(E.last||[]).filter(i=>!starred(i))];E.last=null;saveMarks();eRefreshMarks();
 }
 function eRefreshMarks(){
-  eMarksUI();document.querySelectorAll('[data-i] .mk-box').forEach(b=>{const i=+b.closest('[data-i]').dataset.i;if(E.items[i])b.innerHTML=marksInner(i)});
+  eMarksUI();document.querySelectorAll('#eCard[data-i],.b-card[data-i]').forEach(b=>{if(E.items[+b.dataset.i])paintMarks(+b.dataset.i)});
   if(E.view!=='draw')eBrowse();
 }
+
+/* ---------- licznik powtórek (osobno dla każdego ucznia): liczy wylosowane wyrażenia, nie wyniki ---------- */
+const dayKey=()=>new Date().toLocaleDateString('sv');
+let REP;
+const repLoad=()=>{REP=loadJSON(PK('ruletka-powtorki'),{t:0,d:'',n:0});repUI()};
+/* odmiana przez liczby: 1 powtórka, 2–4 powtórki, 5 powtórek */
+const plural=(n,a,b,c)=>n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
+const powt=n=>plural(n,'powtórka','powtórki','powtórek');
+function repUI(){
+  if(REP.d!==dayKey()){REP.d=dayKey();REP.n=0}
+  $('eRepN').textContent=REP.n;$('eRepT').textContent=powt(REP.n)+' dziś';
+}
+const repSave=()=>{store.set(PK('ruletka-powtorki'),JSON.stringify(REP));repUI()};
+/* co 50 powtórek razem: małe święto */
+function repAdd(k){
+  if(!k)return;repUI();const was=REP.t;
+  REP.t=Math.max(0,REP.t+k);REP.n=Math.max(0,REP.n+k);repSave();
+  const m=Math.floor(REP.t/50)*50;if(k>0&&m>was)setTimeout(()=>{toast(`${m} powtórek razem. Tak trzymaj!`);SND.win();burstEl($('eRep'),28)},600);
+}
+/* menu licznika: wyjaśnienie, liczby i zerowanie (z potwierdzeniem drugim kliknięciem) */
+const repPop=()=>`<b class="rep-h">Powtórki: ${esc((PROFS.find(p=>p.id===PROF)||{}).name||'')}</b>
+<div class="rep-nums"><span><b>${REP.n}</b>dziś</span><span><b>${REP.t}</b>razem</span></div>
+<p>Każde wylosowane wyrażenie to jedna powtórka, a „Cofnij” ją odejmuje. Licznik mierzy pracę, nie wyniki. Co 50 powtórek pojawia się małe święto, a gdy z „Nie powtarzaj” wylosujesz już wszystko, następne „Losuj” pokaże podsumowanie.</p>
+<div class="rep-acts"><button class="d-btn rep-cele" data-cele><span>Pokaż podsumowanie</span></button><button class="d-btn" data-rep="day"><span class="no-ask">Wyzeruj dziś</span><span class="ask-t">Na pewno?</span></button><button class="d-btn" data-rep="all"><span class="no-ask">Wyzeruj wszystko</span><span class="ask-t">Na pewno?</span></button></div>`;
+function repReset(b){askTwice(b,()=>{if(b.dataset.rep==='all')REP.t=0;REP.n=0;repSave();SND.soft();popClose()})}
+/* podsumowanie: liczba powtórek z dziś rośnie od zera, na końcu fanfara i gwiazdki.
+   round = ile wyrażeń liczyła skończona runda losowania (0: otwarte z menu licznika) */
+function celebrate(round){
+  repUI();const c=$('cele'),nEl=$('celeN'),n=REP.n;
+  $('celeT').textContent=round?'Runda skończona!':'Dzisiejsza praca';
+  $('celeS').textContent=powt(n)+' dziś';
+  $('celeR').textContent=(round?`Wszystkie ${round} ${plural(round,'wyrażenie','wyrażenia','wyrażeń')} z tego wyboru za nami. `:'')+`Razem: ${REP.t} ${powt(REP.t)}.`;
+  c.hidden=false;nEl.textContent='0';
+  const t0=performance.now(),dur=Math.min(1500,350+n*30);let shown=0,tk=0;
+  const step=t=>{
+    if(c.hidden)return;const k=Math.min(1,(t-t0)/dur),v=Math.round(n*(1-Math.pow(1-k,3)));
+    if(v!==shown){shown=v;nEl.textContent=v;if(t-tk>70){tk=t;SND.tick(1+k)}}
+    if(k<1)requestAnimationFrame(step);else{SND.win();burstEl(nEl,30)}
+  };
+  requestAnimationFrame(step);
+}
+const celeClose=()=>{$('cele').hidden=true};
+$('cele').addEventListener('click',celeClose);
 
 /* ---------- losowanie: jedno wyrażenie albo kilka naraz ---------- */
 function eNote(){
@@ -2362,11 +2718,11 @@ function eNote(){
 }
 function eRender(pop){
   const card=$('eCard'),main=$('eMain'),tr=$('eTrans'),o=E.items[E.cur];
-  eNote();card.hidden=!!E.deck;$('eDeck').hidden=!E.deck;
+  eNote();card.hidden=!!E.deck;$('eDeck').hidden=!E.deck;$('eEnd').hidden=!(E.deck||o);
   if(E.deck)return eDeck(false);
   if(!o){delete card.dataset.i;main.className='e-main';main.textContent=E.items.length?'Kliknij „Losuj”.':'Wklej wyrażenia i losuj.';$('eKind').textContent=$('eLes').textContent='';tr.hidden=$('eMk').hidden=true;return}
   card.dataset.i=E.cur;$('eMk').hidden=false;$('eMk').innerHTML=marksInner(E.cur);
-  const[L,R]=answerHTML(o,E.cover);
+  const[L,R]=answerHTML(E.cur);
   $('eKind').textContent=kindOfLabel(o);
   $('eLes').textContent=E.lessons.length>1?E.lessons[o.les].name:'';
   main.className='e-main'+(eTexts(o).main.length>55?' long':'');
@@ -2382,12 +2738,17 @@ function pickN(p,n){
   take.forEach(i=>E.used.add(i));return take;
 }
 async function eDraw(){
-  if(E.busy)return;task=null;const p=drawPool();
-  if(!p.length){E.deck=null;E.cur=-1;eRender();tRender();$('eMain').textContent=!E.items.length?'Wklej wyrażenia i losuj.':E.from!=='all'?'Nic nie pasuje do „Losuj z”.':'Brak wyrażeń w tym wyborze.';return}
+  if(E.busy)return;task=null;const p=drawPool(),pk=p.join();
+  if(!p.length){E.deck=null;E.cur=-1;eRender();tRender();$('eMain').textContent=!E.items.length?'Wklej wyrażenia i losuj.':flKeys().length?'Nic nie pasuje do wybranych filtrów.':'Brak wyrażeń w tym wyborze.';return}
+  /* poprzednie losowanie skończyło rundę (ten sam wybór): najpierw podsumowanie, następne „Losuj” zaczyna nową rundę */
+  if(E.round&&E.round.k===pk){const r=E.round.n;E.round=null;celebrate(r);return}
   const n=Math.max(1,Math.min(parseInt($('eN').value,10)||1,p.length));$('eN').value=n;
-  const before={hist:E.hist.slice(),used:[...E.used],cur:E.cur,deck:E.deck};
+  const before={hist:E.hist.slice(),used:[...E.used],cur:E.cur,deck:E.deck,n};
+  const left=p.filter(i=>!E.used.has(i)).length;
+  E.round=$('nrE').checked&&left<p.length&&n>=left?{k:pk,n:p.length}:null;
   const take=pickN(p,n);E.undo.push(before);if(E.undo.length>50)E.undo.shift();
   E.hist=[...take,...E.hist.filter(i=>!take.includes(i))];E.cur=take[0];saveMarks();
+  take.forEach(i=>E.gm.delete(i));repAdd(n);
   if(n>1){E.deck=take;E.deal=Math.floor(Math.random()*PALETA.length);eRender();eDeck(true);eMarksUI();tRender();take.slice(0,12).forEach((_,k)=>SND.deal(k));return}
   E.deck=null;$('eCard').hidden=false;$('eDeck').hidden=true;
   E.busy=true;$('eDraw').disabled=true;$('eKind').textContent=$('eLes').textContent='';$('eTrans').hidden=$('eMk').hidden=true;tRender();
@@ -2399,10 +2760,10 @@ async function eDraw(){
 const kindOfLabel=o=>o.q?'Pytanie':o.tag?cap(o.tag):(o.s?'Zdanie':'Wyrażenie');
 /* karty losowane naraz: wpadają jedna po drugiej, każda w innym kolorze */
 function bCard(i,k,anim){
-  const o=E.items[i],[L,R]=answerHTML(o,E.cover),c=PALETA[(k+E.deal)%PALETA.length];
+  const o=E.items[i],[L,R]=answerHTML(i),c=PALETA[(k+E.deal)%PALETA.length];
   const st=`--c:${c};--d:${mix(c,'#000000',.35)};--l:${mix(c,'#ffffff',.9)};--m:${mix(c,'#ffffff',.6)};`+(anim?`animation-delay:${k*110}ms`:'');
   const les=E.lessons.length>1?`<span class="e-kind">${esc(E.lessons[o.les].name)}</span>`:'';
-  return`<article class="b-card${anim?' b-in':''}" data-i="${i}" style="${st}"><div class="b-card-h"><span class="b-num">${k+1}</span><div class="e-pills"><span class="e-kind">${kindOfLabel(o)}</span>${les}</div>${marks(i)}</div><div class="bc-body"><p class="bc-main">${L}</p>${R?`<p class="bc-ans">${R}</p>`:''}</div></article>`;
+  return`<article class="b-card${anim?' b-in':''}" data-i="${i}" style="${st}"><div class="b-card-h"><span class="b-num">${k+1}</span><div class="e-pills"><span class="e-kind">${kindOfLabel(o)}</span>${les}</div></div><div class="bc-body"><p class="bc-main">${L}</p>${R?`<p class="bc-ans">${R}</p>`:''}</div><div class="b-card-f">${marks(i)}</div></article>`;
 }
 function eDeck(anim){
   $('eDeck').innerHTML=E.deck.map((i,k)=>bCard(i,k,anim)).join('');
@@ -2411,16 +2772,17 @@ function eSetData(open){$('expr').classList.toggle('dopen',open);$('dHead').setA
 
 /* ---------- przegląd ---------- */
 function bRow(i,from){
-  const o=E.items[i],[L,R]=answerHTML(o,E.cover),t=o.tag;
+  const o=E.items[i],[L,R]=answerHTML(i),t=o.tag;
   const tag=t?`<span class="b-tag" style="--t:${tagColor(t)}">${t==='Q'?'Pytanie':esc(cap(t))}</span>`:'';
-  return`<div class="b-row" data-i="${i}"><div>${L}${tag}${from&&E.lessons.length>1?`<span class="b-from">${esc(E.lessons[o.les].name)}</span>`:''}</div><div>${R}</div>${marks(i)}</div>`;
+  return`<div class="b-row" data-i="${i}"><div>${L}${tag}${from&&E.lessons.length>1?`<span class="b-from">${esc(E.lessons[o.les].name)}</span>`:''}</div><div>${R}</div><div class="b-acts">${markMenu(i)}${from?`<button class="b-del" title="Usuń z historii" aria-label="Usuń z historii">${ico('zamknij')}</button>`:''}</div></div>`;
 }
-/* przegląd pokazuje dokładnie tę pulę, z której losuje „Losuj”; historia to ta sama pula, tylko wylosowane, od najnowszego */
-const bPool=()=>{const p=drawPool();if(E.view!=='hist')return p;const set=new Set(p);return E.hist.filter(i=>set.has(i))};
-const FROM_EMPTY={noOk:'Wszystko jest już opanowane.',rev:'Nic nie jest oznaczone do powtórki.',ok:'Nic nie jest oznaczone jako opanowane.',star:'Nic nie ma gwiazdki.'};
+/* przegląd pokazuje dokładnie tę pulę, z której losuje „Losuj”; historia: wszystko, co wylosowane, od najnowszego (bez filtrów) */
+const bPool=()=>E.view==='hist'?E.hist.filter(i=>E.items[i]):drawPool();
+const FROM_EMPTY={noOk:'Wszystko jest już opanowane.',rev:'Nic nie jest oznaczone do powtórki.',mid:'Nic nie jest oznaczone jako „prawie”.',ok:'Nic nie jest oznaczone jako opanowane.',star:'Nic nie ma gwiazdki.',hist:'Nic jeszcze nie zostało wylosowane.'};
 function eBrowse(){
   const p=bPool(),list=$('eList'),hist=E.view==='hist';
-  if(!p.length)list.innerHTML=`<p class="b-empty">${!E.items.length?'Wklej wyrażenia, żeby je przejrzeć.':hist?(E.hist.length?'Wśród wylosowanych nie ma takich wyrażeń.':'Nic jeszcze nie zostało wylosowane.'):FROM_EMPTY[E.from]||'Brak wyrażeń w tym wyborze.'}</p>`;
+  const fk=flKeys(),why=fk.length>1?'Nic nie pasuje do wszystkich wybranych filtrów naraz.':FROM_EMPTY[fk[0]]||'Brak wyrażeń w tym wyborze.';
+  if(!p.length)list.innerHTML=`<p class="b-empty">${!E.items.length?'Wklej wyrażenia, żeby je przejrzeć.':hist?'Nic jeszcze nie zostało wylosowane.':why}</p>`;
   else if(hist)list.innerHTML=`<div class="b-rows">${p.map(i=>bRow(i,true)).join('')}</div>`;
   else{
     const groups=new Map();p.forEach(i=>{const l=E.items[i].les;if(!groups.has(l))groups.set(l,[]);groups.get(l).push(i)});
@@ -2431,18 +2793,16 @@ function eBrowse(){
 
 /* ---------- widok i zasłona: jedno ustawienie dla losowania, przeglądu i historii ---------- */
 const langUI=()=>{const pl=E.lang==='pl';$('eLangA').textContent=pl?'PL':'EN';$('eLangB').textContent=pl?'EN':'PL'};
-function eCoverUI(){$('eG').value=E.gaps;$('eGaps').classList.toggle('dim',E.cover!=='gap');segOn($('eCover'),'c',E.cover)}
+function eCoverUI(){segOn($('eCover'),'c',E.cover);segOn($('eDens'),'d',String(E.dens));$('eDens').hidden=E.cover!=='gap'}
 function eSetView(v){
   E.view=v;segOn($('eView'),'v',v);['draw','browse','hist'].forEach(k=>$('expr').classList.toggle('v-'+k,k===v));
   store.set('ruletka-widok',v);eCoverUI();if(v!=='draw')eBrowse();
 }
-/* przełącznik segmentowy: zaznacza kliknięty przycisk i zwraca go */
-const segPick=(box,e)=>{const b=e.target.closest('button');if(b)[...box.children].forEach(x=>x.classList.toggle('on',x===b));return b};
 const reRender=()=>{eRender();if(E.view!=='draw')eBrowse()};
 
 /* ---------- start i zdarzenia ---------- */
-profUI();$('dText').value=store.get(PK('ruletka-wyrazenia'))||'';eParse();eSetData(!E.items.length);
-langUI();eSetView(store.get('ruletka-widok')==='browse'?'browse':'draw');eRender();
+profUI();repLoad();$('dText').value=store.get(PK('ruletka-wyrazenia'))||'';eParse();eSetData(!E.items.length);
+langUI();eSetView(['browse','hist'].find(v=>v===store.get('ruletka-widok'))||'draw');eRender();
 $('dHead').addEventListener('click',()=>eSetData(!$('expr').classList.contains('dopen')));
 /* potwierdzenie drugim kliknięciem (bez okienek przeglądarki, które w niektórych miejscach są zablokowane) */
 function askTwice(b,fn){
@@ -2453,10 +2813,11 @@ $('dSample').addEventListener('click',e=>{
   const t=$('dText'),go=()=>{t.value=PRZYKLADOWE_WYRAZENIA.map(r=>Array.isArray(r)?r.join('\t'):r).join('\n');t.dispatchEvent(new Event('input'))};
   t.value.trim()?askTwice(e.currentTarget,go):go();
 });
-$('dCopy').addEventListener('click',async()=>{
-  const t=$('dText'),b=$('dCopy'),lab=b.querySelector('span');let ok=false;
-  try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand('copy')}catch(e2){}}
-  lab.textContent=ok?'Skopiowano':'Zaznaczone: Ctrl+C';setTimeout(()=>{lab.textContent='Kopiuj'},1600);
+/* kopiowanie listy bez rozwijania panelu; gdy schowek nie działa, panel się otwiera z zaznaczonym tekstem */
+$('profCopy').addEventListener('click',async()=>{
+  const t=$('dText');if(!t.value.trim()){toast('Lista tego ucznia jest pusta.',true);return}
+  try{await navigator.clipboard.writeText(t.value);SND.ok();toast('Skopiowano listę. Wklej ją w arkuszu (Ctrl+V).')}
+  catch(e){eSetData(true);t.focus();t.select();toast('Lista jest zaznaczona: naciśnij Ctrl+C.')}
 });
 $('dText').addEventListener('input',()=>{store.set(PK('ruletka-wyrazenia'),$('dText').value);eParse();eRender()});
 $('dText').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('\t',s,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}});
@@ -2468,17 +2829,48 @@ $('lesMenu').addEventListener('click',e=>{
   store.set(PK('ruletka-lekcje'),JSON.stringify([...E.sel]));E.used.clear();eLessons();
 });
 $('eView').addEventListener('click',e=>{const b=e.target.closest('button');if(b)eSetView(b.dataset.v)});
-$('eFilter').addEventListener('click',e=>{const b=segPick($('eFilter'),e);if(!b)return;E.filter=b.dataset.f;if(E.view!=='draw')eBrowse()});
-$('eLang').addEventListener('click',()=>{E.lang=E.lang==='pl'?'en':'pl';store.set('ruletka-kierunek',E.lang);SND.pop();langUI();reRender()});
-$('eCover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.cover=b.dataset.c;store.set('ruletka-zaslona4',E.cover);eCoverUI();reRender()});
-document.addEventListener('click',e=>{
-  const m=e.target.closest('.mk');if(m){const h=m.closest('[data-i]');if(h&&E.items[+h.dataset.i])eMark(+h.dataset.i,m.dataset.mk);return}
+/* zmiana filtra: liczniki obu rzędów, nowa runda „Nie powtarzaj” i lista od nowa */
+const filterSet=()=>{E.used.clear();eMarksUI();if(E.view!=='draw')eBrowse()};
+$('eFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.filter=b.dataset.f;store.set('ruletka-rodzaj',E.filter);filterSet()});
+const flSave=()=>{store.set('ruletka-filtry',JSON.stringify(E.fl));store.del('ruletka-losuj-z');filterSet()};
+$('eFrom').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.from,f=E.fl;
+  if(k==='all')E.fl={st:[],star:false,hist:false};
+  else if(k==='star'||k==='hist')f[k]=!f[k];
+  else if(k==='noOk')f.st=f.st.includes('noOk')?[]:['noOk'];
+  else f.st=f.st.includes(k)?f.st.filter(x=>x!==k):[...f.st.filter(x=>x!=='noOk'),k];
+  flSave();
 });
+$('eLang').addEventListener('click',()=>{E.lang=E.lang==='pl'?'en':'pl';store.set('ruletka-kierunek',E.lang);SND.pop();langUI();reRender()});
+/* zasłona i gęstość luk: nowe luki we wszystkich wyrażeniach */
+const coverSet=()=>{store.set('ruletka-zaslona4',E.cover);store.set('ruletka-gestosc',E.dens);E.gm.clear();eCoverUI();reRender()};
+$('eCover').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.cover=b.dataset.c;coverSet()});
+$('eDens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.dens=+b.dataset.d;coverSet()});
+/* ---------- małe menu (oznaczenia w wierszu, licznik powtórek): jedno naraz, zamyka je klik obok albo Esc ---------- */
+let POP=null;
+function popOpen(anchor,html,cls){
+  popClose();const p=document.createElement('div');p.className='pop '+cls;p.innerHTML=html;anchor.after(p);
+  const r=anchor.getBoundingClientRect();if(r.bottom+p.offsetHeight+20>innerHeight&&r.top>p.offsetHeight+20)p.classList.add('up');
+  anchor.setAttribute('aria-expanded','true');POP={p,anchor};return p;
+}
+function popClose(){if(!POP)return;POP.p.remove();POP.anchor.setAttribute('aria-expanded','false');POP=null}
+document.addEventListener('pointerdown',e=>{if(POP&&!POP.p.contains(e.target)&&!POP.anchor.contains(e.target))popClose()});
+document.addEventListener('click',e=>{
+  const m=e.target.closest('.mk');if(m){const h=m.closest('[data-i]');if(h&&E.items[+h.dataset.i])eMark(+h.dataset.i,m.dataset.mk);if(m.closest('.pop'))popClose();return}
+  const tg=e.target.closest('.mk-tg');if(tg){POP&&POP.anchor===tg?popClose():popOpen(tg,marks(+tg.closest('[data-i]').dataset.i),'mk-pop');return}
+  const rep=e.target.closest('#eRep');if(rep){POP&&POP.anchor===rep?popClose():popOpen(rep,repPop(),'rep-pop');return}
+  const rr=e.target.closest('[data-rep]');if(rr){repReset(rr);return}
+  if(e.target.closest('[data-cele]')){popClose();celebrate(0);return}
+  /* usunięcie jednego wyrażenia z historii */
+  const del=e.target.closest('.b-del');if(del){const i=+del.closest('[data-i]').dataset.i;E.hist=E.hist.filter(x=>x!==i);saveMarks();SND.soft();bDrop(i);eMarksUI()}
+});
+/* z historii prosto do losowania: filtr „Z historii”, lekcje można dalej zawęzić */
+$('eHistDraw').addEventListener('click',()=>{E.fl.hist=true;eSetView('draw');flSave();eDraw()});
 $('eHistClear').addEventListener('click',()=>{E.used.clear();E.hist=[];E.undo=[];saveMarks();SND.close();eMarksUI();eBrowse()});
 /* cofa losowania jedno po drugim (do 50 wstecz): znikają z historii i wraca poprzednia karta */
 $('eUndo').addEventListener('click',()=>{
   if(E.busy||!E.undo.length)return;const u=E.undo.pop();
-  E.hist=u.hist;E.used.clear();u.used.forEach(i=>E.used.add(i));E.cur=u.cur;E.deck=u.deck;task=null;
+  E.hist=u.hist;E.used.clear();u.used.forEach(i=>E.used.add(i));E.cur=u.cur;E.deck=u.deck;E.round=null;task=null;repAdd(-u.n);
   saveMarks();SND.soft();eRender();tRender();eMarksUI();if(E.view==='hist')eBrowse();
 });
 /* zwijanie ustawień: chowa nagłówek i panel, zostaje pasek losowania i scena (przycisk, klawisz F, Esc) */
@@ -2491,9 +2883,9 @@ $('eTsDown').addEventListener('click',()=>{ts=setTs(ts-.1)});
 $('eTsUp').addEventListener('click',()=>{ts=setTs(ts+.1)});
 $('eFocus').addEventListener('click',()=>setFocus(!app.classList.contains('focus')));
 document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&mode==='expr'&&ov.hidden&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select'))setFocus(!app.classList.contains('focus'))});
-/* podsumowanie lekcji do druku: wylosowane wyrażenia, a pod nimi reszta oznaczonych „do powtórki” */
+/* podsumowanie lekcji do druku: wylosowane wyrażenia (jak w historii), a pod nimi reszta oznaczonych „do powtórki” i „prawie” z wybranych lekcji */
 function ePrintFill(){
-  const pool=ePool(),set=new Set(pool),h=E.hist.filter(i=>set.has(i)),rev=pool.filter(i=>E.items[i].st==='rev'&&!h.includes(i));
+  const h=E.hist.filter(i=>E.items[i]),rev=E.items.map((o,i)=>i).filter(i=>inLesson(E.items[i])&&/rev|mid/.test(E.items[i].st)&&!h.includes(i));
   const row=i=>{const o=E.items[i],a=o.q?[o.q,o.a]:o.pl?[o.pl,o.en]:[o.en,''];
     return`<div class="pr-row"><div>${esc(a[0])}</div><div>${esc(a[1])}</div><div>${o.st?`<span class="pr-st ${o.st}">${ST_TXT[o.st]}</span>`:''}</div></div>`};
   const sec=(t,ids)=>ids.length?`<h3>${t}<span class="d-count">${ids.length}</span></h3><div class="pr-rows">${ids.map(row).join('')}</div>`:'';
@@ -2505,26 +2897,22 @@ $('eRestore').addEventListener('click',eRestore);
 document.addEventListener('pointerdown',e=>{
   if(!$('lesMenu').hidden&&!$('lesDD').contains(e.target))lesOpen(false);
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('lesMenu').hidden)lesOpen(false);else setFocus(false)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('cele').hidden)celeClose();else if(POP)popClose();else if(!$('lesMenu').hidden)lesOpen(false);else setFocus(false)});
 $('eDraw').addEventListener('click',eDraw);
 $('eN').addEventListener('keydown',e=>{if(e.key==='Enter')eDraw()});
-$('eFrom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E.from=b.dataset.from;store.set('ruletka-losuj-z',E.from);E.used.clear();eMarksUI();if(E.view!=='draw')eBrowse()});
-const setGaps=n=>{E.gaps=Math.max(1,Math.min(9,n||1));store.set('ruletka-luki',E.gaps);eCoverUI();if(E.cover==='gap')reRender()};
-$('eG').addEventListener('change',()=>setGaps(parseInt($('eG').value,10)));
-$('eGUp').addEventListener('click',()=>setGaps(E.gaps+1));
-$('eGDown').addEventListener('click',()=>setGaps(E.gaps-1));
 const stepN=d=>{const t=$('eN');t.value=Math.max(1,Math.min(99,(parseInt(t.value,10)||1)+d))};
 $('eNUp').addEventListener('click',()=>stepN(1));
 $('eNDown').addEventListener('click',()=>stepN(-1));
 
 /* ---------- profile uczniów ---------- */
 function profUI(){$('profSel').innerHTML=PROFS.map(p=>`<option value="${esc(p.id)}"${p.id===PROF?' selected':''}>${esc(p.name)}</option>`).join('');$('profDel').disabled=PROFS.length<2}
-const saveProfs=()=>{store.set('ruletka-profile',JSON.stringify(PROFS));store.set('ruletka-profil',PROF)};
+const saveProfs=()=>{store.set('ruletka-profile',JSON.stringify(PROFS));store.set('ruletka-profil',PROF);fileUI()};
 function setProfile(id){
-  PROF=id;saveProfs();profUI();
-  E.sel=new Set(loadJSON(PK('ruletka-lekcje'),[]));E.last=loadJSON(PK('ruletka-gwiazdki-poprz'),[]);
-  E.items=[];E.stars=[];E.hist=[];E.cur=-1;E.deck=null;E.undo=[];E.used.clear();task=null;tRender();
+  PROF=id;saveProfs();profUI();repLoad();sheetUI();
+  E.sel=new Set(loadJSON(PK('ruletka-lekcje'),[]));E.mk=loadJSON(PK('ruletka-stany'),{});E.last=loadJSON(PK('ruletka-gwiazdki-poprz'),[]);
+  E.items=[];E.stars=[];E.hist=[];E.cur=-1;E.deck=null;E.round=null;E.undo=[];E.used.clear();task=null;tRender();
   $('dText').value=store.get(PK('ruletka-wyrazenia'))||'';eParse();eSetData(!E.items.length);eRender();if(E.view!=='draw')eBrowse();
+  sheetSync(true);
 }
 $('profSel').addEventListener('change',e=>setProfile(e.target.value));
 /* dodawanie i zmiana nazwy w polu tekstowym zamiast okienka przeglądarki */
@@ -2549,74 +2937,75 @@ $('profName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefaul
 $('profDel').addEventListener('click',e=>{
   if(PROFS.length<2)return;
   askTwice(e.currentTarget,()=>{
-    const id=PROF;PROF_KEYS.forEach(k=>{try{localStorage.removeItem(PK(k))}catch(err){}});
+    const id=PROF;PROF_KEYS.forEach(k=>store.del(PK(k)));
     PROFS=PROFS.filter(x=>x.id!==id);setProfile(PROFS[0].id);
   });
 });
-/* ---------- arkusz: wszyscy uczniowie w jednym pliku .xlsx (jedna zakładka = jeden uczeń) ----------
-   Kolumny: polski, angielski, tag, stan, gwiazdka (★). Plik otwiera się w Google Sheets i Excelu.
-   Wczytanie: uczeń o tej samej nazwie dostaje dane z pliku, nowi uczniowie są dopisywani, nikt nie jest usuwany. */
-const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-let xlsxP=null;
-const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{
-  if(window.XLSX)return ok(window.XLSX);
-  const sc=document.createElement('script');sc.src=XLSX_URL;sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{xlsxP=null;no()};document.head.appendChild(sc);
-}));
-const SHEET_HEAD=['polski','angielski','tag','stan','gwiazdka'];
-/* klucz wiersza liczony tak samo jak keyOf, żeby gwiazdki trafiły do właściwych wyrażeń */
+/* klucz wiersza arkusza liczony tak samo jak keyOf, żeby oznaczenia trafiły do właściwych wyrażeń */
 const rowKey=r=>QTAG.test(r[2]||'')?'Q\t'+r[0]:r[1]?r[0]+'\t'+r[1]:'\t'+r[0];
-const sheetName=n=>n.replace(/[\\\/?*\[\]:]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31);
 function toast(msg,bad){const t=$('toast');t.textContent=msg;t.classList.toggle('bad',!!bad);t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},3800)}
-const NO_XLSX='Nie udało się wczytać modułu arkuszy. Sprawdź połączenie z internetem.';
-async function profExport(){
-  let X;try{X=await loadXLSX()}catch(e){toast(NO_XLSX,true);return}
-  const wb=X.utils.book_new(),used=new Set();
-  PROFS.forEach(p=>{
-    const text=p.id===PROF?$('dText').value:(store.get(KEYFOR(p.id,'ruletka-wyrazenia'))||'');
-    const stars=new Set(p.id===PROF?keysOf(E.stars):loadJSON(KEYFOR(p.id,'ruletka-gwiazdki'),[]));
-    const rows=[SHEET_HEAD];
-    text.split(/\r?\n/).forEach(line=>{
-      const r=line.split('\t').map(x=>x.trim()).slice(0,4);while(r.length<4)r.push('');
-      rows.push([...r,!r[0].startsWith('#')&&(r[0]||r[1])&&stars.has(rowKey(r))?'★':'']);
-    });
-    let name=sheetName(p.name)||'Uczeń',base=name,n=2;
-    while(used.has(name.toLowerCase())){const suf=` (${n++})`;name=base.slice(0,31-suf.length)+suf}
-    used.add(name.toLowerCase());
-    const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:42},{wch:42},{wch:14},{wch:14},{wch:10}];
-    X.utils.book_append_sheet(wb,ws,name);
+/* ---------- arkusz Google (osobny link dla każdego ucznia) ----------
+   Dane przychodzą przez skrypt z adresu gviz (JSONP), bo zwykłe pobieranie Google blokuje,
+   gdy plik jest otwarty z dysku. Wystarczy udostępnienie „każda osoba mająca link”, bez publikowania.
+   Kartę wskazuje #gid=… w linku; bez niego Google oddaje pierwszą kartę (karty o złej nazwie nie zgłasza jako błędu,
+   dlatego karta nie jest szukana po imieniu ucznia). */
+let sheetN=0;
+function sheetFetch(url){
+  const id=(url.match(/\/d\/([\w-]{20,})/)||[])[1],gid=(url.match(/[#&?]gid=(\d+)/)||[])[1]||'0';
+  if(!id)return Promise.reject('link');
+  return new Promise((ok,no)=>{
+    const cb='ibSheet'+(++sheetN),s=document.createElement('script');
+    const done=()=>{clearTimeout(t);delete window[cb];s.remove()};
+    const t=setTimeout(()=>{done();no('czas')},15000);
+    window[cb]=r=>{done();r&&r.status==='ok'&&r.table?ok(r.table):no('dostep')};
+    s.onerror=()=>{done();no('dostep')};
+    s.src=`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json;responseHandler:${cb}&gid=${gid}&headers=0`;
+    document.head.appendChild(s);
   });
-  X.writeFile(wb,`Idea Box, uczniowie ${new Date().toISOString().slice(0,10)}.xlsx`);
-  SND.ding();toast(`Zapisano plik: ${PROFS.length} ${PROFS.length===1?'uczeń':'uczniów'}.`);
 }
-async function profImport(file){
-  let X;try{X=await loadXLSX()}catch(e){toast(NO_XLSX,true);return}
-  let wb;try{wb=X.read(await file.arrayBuffer(),{type:'array'})}catch(e){toast('Nie da się odczytać tego pliku.',true);return}
-  let added=0,updated=0;
-  wb.SheetNames.forEach((sn,si)=>{
-    const rows=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''}).map(r=>r.map(c=>String(c).trim()));
-    if(rows.length&&rows[0].some(Boolean)&&rows[0].every(c=>!c||HEADER.test(c)))rows.shift();
-    const lines=[],stars=[];
-    rows.forEach(r=>{
+/* tekst komórki: liczby i daty tak, jak wyglądają w arkuszu */
+const cellTxt=c=>!c||c.v==null?'':String(typeof c.v!=='string'&&c.f!=null?c.f:c.v).trim();
+const SHEET_ERR={link:'To nie wygląda na link do arkusza Google.',pusty:'Arkusz jest pusty.',czas:'Arkusz nie odpowiada. Sprawdź połączenie z internetem.',dostep:'Nie udało się pobrać arkusza. Sprawdź, czy jest udostępniony: „Każda osoba mająca link”.'};
+/* Pobranie zastępuje listę zawartością arkusza i zapisuje ją w przeglądarce, więc bez internetu działa ostatnia kopia.
+   Oznaczenia ustawione w IdeaBox (E.mk) wygrywają z kolumną 4 arkusza; pozostałe wyrażenia biorą status z arkusza.
+   auto = przy starcie, zmianie ucznia i powrocie internetu: bez komunikatów, chyba że lista się zmieniła */
+async function sheetSync(auto){
+  const url=store.get(PK('ruletka-arkusz')),pid=PROF;
+  if(!url){if(!auto){eSetData(true);$('shUrl').focus()}return}
+  if(auto&&!navigator.onLine)return sheetState('off');
+  const bs=[$('profSync'),$('shGet')];bs.forEach(b=>{b.disabled=true;b.classList.add('spin')});
+  try{
+    const rows=((await sheetFetch(url)).rows||[]).map(r=>(r.c||[]).map(cellTxt));
+    if(pid!==PROF)return;
+    const lines=rows.map(r=>{
       const c=r.slice(0,4);while(c.length&&!c[c.length-1])c.pop();
-      lines.push(c.join('\t'));
-      if(r[4]&&c.length&&!c[0].startsWith('#'))stars.push(rowKey(c));
+      if(c.length&&!c[0].startsWith('#')){const k=rowKey(c);if(k in E.mk){while(c.length<4)c.push('');c[3]=ST_TXT[E.mk[k]]||'';while(c.length&&!c[c.length-1])c.pop()}}
+      return c.join('\t');
     });
     while(lines.length&&!lines[lines.length-1])lines.pop();
-    if(!lines.length)return;
-    /* pojedynczy arkusz bez własnej nazwy (np. CSV): uczeń dostaje nazwę pliku */
-    const name=(wb.SheetNames.length===1&&/^(sheet|arkusz)\s*\d*$/i.test(sn)?file.name.replace(/\.[^.]+$/,''):sn).slice(0,40);
-    let p=PROFS.find(x=>sheetName(x.name).toLowerCase()===sheetName(name).toLowerCase());
-    if(p)updated++;else{p={id:'p'+Date.now().toString(36)+si,name};PROFS.push(p);added++}
-    store.set(KEYFOR(p.id,'ruletka-wyrazenia'),lines.join('\n'));
-    store.set(KEYFOR(p.id,'ruletka-gwiazdki'),JSON.stringify(stars));
-  });
-  if(!added&&!updated){toast('W pliku nie ma żadnych wyrażeń.',true);return}
-  saveProfs();setProfile(PROF);
-  SND.ding();toast(`Wczytano: ${updated} ${updated===1?'uczeń zaktualizowany':'zaktualizowanych'}, ${added} ${added===1?'nowy':'nowych'}.`);
+    if(!lines.length)throw'pusty';
+    const txt=lines.join('\n'),changed=txt!==$('dText').value;
+    if(changed){$('dText').value=txt;store.set(PK('ruletka-wyrazenia'),txt);eParse();eRender()}
+    store.set(PK('ruletka-arkusz-czas'),Date.now());sheetState('ok');
+    if(changed||!auto){SND.ding();toast(changed?`Zaktualizowano z arkusza: ${E.items.length} ${plural(E.items.length,'wyrażenie','wyrażenia','wyrażeń')}.`:'Lista jest aktualna.')}
+  }catch(e){if(pid!==PROF)return;sheetState('bad');if(!auto)toast(SHEET_ERR[e]||SHEET_ERR.dostep,true)}
+  finally{bs.forEach(b=>{b.disabled=false;b.classList.remove('spin')})}
 }
-$('profExp').addEventListener('click',profExport);
-$('profImp').addEventListener('click',()=>$('profFile').click());
-$('profFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)profImport(f)});
+/* stan przycisku pobierania: kiedy ostatnio się udało, a przy błędzie czerwona kropka (lista działa z zapisanej kopii) */
+function sheetState(s){
+  const t=+store.get(PK('ruletka-arkusz-czas')),when=t?new Date(t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const msg=s==='ok'||!s?(when?`Pobrano z arkusza: ${when}`:'Jeszcze nie pobrano z arkusza'):`${s==='off'?'Brak internetu':'Nie udało się pobrać'}. Lista z zapisanej kopii${when?` (${when})`:''}.`;
+  $('profSync').classList.toggle('bad',s==='bad'||s==='off');$('profSync').title=msg+' Kliknij, żeby pobrać teraz.';$('shState').textContent=msg;
+}
+const sheetUI=()=>{const u=store.get(PK('ruletka-arkusz'))||'';$('shUrl').value=u;$('profSync').hidden=!u;$('shState').hidden=!u;sheetState()};
+const sheetSet=()=>{store.set(PK('ruletka-arkusz'),$('shUrl').value.trim());sheetUI();fileUI()};
+$('shUrl').addEventListener('change',sheetSet);
+$('shUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){sheetSet();sheetSync()}});
+$('shGet').addEventListener('click',()=>{sheetSet();sheetSync()});
+$('profSync').addEventListener('click',()=>sheetSync());
+addEventListener('online',()=>sheetSync(true));
+sheetUI();sheetSync(true);fileUI();
+$('profSave').addEventListener('click',fileSave);
 
 /* ---------- tryby ---------- */
 const HINT={wheel:'Kliknij koło albo przycisk, żeby zakręcić.',board:'Kliknij kafelek, żeby otworzyć zadanie. Oko wyłącza zadanie z losowania na kole.',expr:'Zasłonę odkrywasz myszką albo strzałką →. Cofasz ją strzałką ←, prawym przyciskiem myszy albo przeciągając w lewo. Klawisz F zwija i rozwija ustawienia.',mat:'Zadania, do których trzeba przygotować materiały.',met:'Metody i podejścia, z których korzystamy na lekcjach.',web:'Strony do ćwiczeń. Otwierają się w nowej karcie.',sch:'Szkielet lekcji, który można pokazać uczniowi.'};
@@ -2635,6 +3024,25 @@ Object.entries(MODE_BTN).forEach(([k,id])=>$(id).addEventListener('click',()=>{i
 const sndUI=()=>{$('snd').classList.toggle('mute',!SND.on);$('snd').setAttribute('aria-pressed',SND.on);const t=(SND.on?'Wyłącz dźwięk':'Włącz dźwięk')+' (M)';$('snd').title=t;$('snd').setAttribute('aria-label',t)};
 const sndToggle=()=>{SND.set(!SND.on);sndUI();SND.pop()};
 $('snd').addEventListener('click',sndToggle);sndUI();
+
+/* ---------- dopasowanie do ekranu ----------
+   Strona ma zawsze układ o szerokości FIT_W / skala i jest powiększona tak, żeby wypełnić szerokość okna.
+   Na każdym ekranie wygląda więc tak samo, a powiększanie (Ctrl + kółko, Ctrl + / − / 0) skaluje całość, zamiast przestawiać układ */
+const FIT_W=1280;
+let fitOn=store.get('ruletka-dopasuj')==='1',fitU=Math.min(1.5,Math.max(.7,parseFloat(store.get('ruletka-skala'))||1)),fitT=0;
+function fitApply(){
+  const z=fitOn?Math.max(.4,innerWidth*fitU/FIT_W):1;
+  document.body.style.zoom=fitOn?z:'';document.documentElement.style.setProperty('--zv',z);$('fit').setAttribute('aria-pressed',fitOn);
+}
+function fitStep(d){
+  const n=performance.now();if(d&&n-fitT<90)return;fitT=n;
+  fitU=d?Math.min(1.5,Math.max(.7,Math.round((fitU+d)*20)/20)):1;store.set('ruletka-skala',fitU);fitApply();toast(`Powiększenie: ${Math.round(fitU*100)}%`);
+}
+$('fit').addEventListener('click',()=>{fitOn=!fitOn;store.set('ruletka-dopasuj',fitOn?'1':'0');fitApply();toast(fitOn?'Dopasowano do ekranu. Ctrl + kółko myszy zmienia powiększenie.':'Dopasowanie do ekranu wyłączone.')});
+addEventListener('resize',fitApply);
+addEventListener('wheel',e=>{if(fitOn&&e.ctrlKey){e.preventDefault();fitStep(e.deltaY<0?.05:-.05)}},{passive:false});
+document.addEventListener('keydown',e=>{if(!fitOn||!(e.ctrlKey||e.metaKey))return;const d={'=':.05,'+':.05,'-':-.05,'0':0}[e.key];if(d===undefined)return;e.preventDefault();fitStep(d)});
+fitApply();
 document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable]'))sndToggle()});
 $('exNote').addEventListener('click',()=>{if(!busy)setMode('expr')});
 board.addEventListener('click',e=>{
@@ -2660,11 +3068,56 @@ if(FI>=0){const f=MT[FI],b=$('mFound');b.hidden=false;b.style.cssText=`--c:${f.c
   b.addEventListener('click',()=>{if(!busy)showCard(f,ico(f.ikona),true)})}
 $('mgrid').innerHTML=MT.map((m,j)=>j===FI?'':`<button class="mtile" data-m="${j}" style="--c:${m.c};--d:${m.d};--l:${m.l};--m:${m.m}"><span class="mi">${ico(m.ikona)}</span><span><b>${m.nazwa}</b>${m.podtytul?`<small>${m.podtytul}</small>`:''}</span></button>`).join('');
 $('mgrid').addEventListener('click',e=>{const t=e.target.closest('.mtile');if(t&&!busy){const m=MT[+t.dataset.m];m.stop?openStop(m):showCard(m,ico(m.ikona),true)}});
-/* strony pogrupowane (pole „grupa”); nagłówki tylko przy więcej niż jednej grupie */
-const linkTile=(l,c)=>`<a class="ltile" href="${esc(l.url)}" target="_blank" rel="noopener" style="--c:${c}"><span class="mi">${ico('link')}</span><span><b>${esc(l.nazwa)}</b>${l.opis?`<small>${esc(l.opis)}</small>`:''}</span></a>`;
-const LG=new Map();STRONY.forEach(l=>{const g=l.grupa||'Ćwiczenia i lekcje';if(!LG.has(g))LG.set(g,[]);LG.get(g).push(l)});
-let lj=0;
-$('lgrid').innerHTML=[...LG].map(([g,ls])=>(LG.size>1?`<h3 class="l-sub">${esc(g)}</h3>`:'')+`<div class="lgrid">${ls.map(l=>linkTile(l,PALETA[(3+lj++)%PALETA.length])).join('')}</div>`).join('');
+/* ---------- strony: lista z pliku (STRONY) albo jej wersja zmieniona w trybie edycji (zapisana w przeglądarce) ----------
+   Pogrupowane po polu „grupa”; nagłówki tylko przy więcej niż jednej grupie.
+   W przeglądarce zmiany zostają, dopóki otwierany plik ich nie zawiera; kropka na ołówku: zmian nie ma jeszcze w zapisanym pliku */
+const L_DEF='Ćwiczenia i lekcje';
+let LINKS=loadJSON('ruletka-strony',null)||STRONY.map(l=>({...l})),lEditK=-1,lRateV=0;
+const lDiff=b=>JSON.stringify(LINKS)!==JSON.stringify(b);
+const lStore=()=>{lDiff(STRONY)?store.set('ruletka-strony',JSON.stringify(LINKS)):store.del('ruletka-strony')};
+lStore();
+/* kafelek: zwykle link; w trybie edycji (k ≥ 0) przycisk otwierający formularz i krzyżyk do usuwania */
+function linkTile(l,c,k){
+  const inner=`<span class="mi">${ico('link')}</span><span><b>${esc(l.nazwa)}${l.ocena?` <span class="l-stars" title="Ocena: ${l.ocena}/3">${ico('gwiazdka').repeat(l.ocena)}</span>`:''}</b>${l.opis?`<small>${esc(l.opis)}</small>`:''}</span>`;
+  return k<0?`<a class="ltile" href="${esc(l.url)}" target="_blank" rel="noopener" style="--c:${c}">${inner}</a>`
+    :`<div class="l-tw"><button class="ltile" data-lk="${k}" style="--c:${c}" title="Zmień">${inner}</button><button class="l-del" data-ldel="${k}" title="Usuń stronę" aria-label="Usuń stronę">${ico('zamknij')}</button></div>`;
+}
+const lHead=g=>STRONY_GRUPY[g]?`<a href="${esc(STRONY_GRUPY[g])}" target="_blank" rel="noopener">${esc(g)}${ico('link')}</a>`:esc(g);
+function lRender(){
+  const ed=$('links').classList.contains('edit'),LG=new Map();let j=0;
+  LINKS.forEach((l,k)=>{const g=l.grupa||L_DEF;if(!LG.has(g))LG.set(g,[]);LG.get(g).push(k)});
+  $('lgrid').innerHTML=[...LG].map(([g,ks])=>(LG.size>1?`<h3 class="l-sub">${lHead(g)}</h3>`:'')+`<div class="lgrid">${ks.map(k=>linkTile(LINKS[k],PALETA[(3+j++)%PALETA.length],ed?k:-1)).join('')}</div>`).join('');
+  $('lGroups').innerHTML=[...LG.keys()].map(g=>`<option value="${esc(g)}">`).join('');
+  const d=lDiff(FILE.strony);$('lEdit').classList.toggle('bad',d);$('lReset').hidden=!lDiff(STRONY);
+  $('lEdit').title=d?'Edytuj strony (są zmiany niezapisane w pliku)':'Edytuj strony';
+  $('lBarTxt').textContent=d?'Zmiany są na razie tylko w tej przeglądarce. Żeby zostały na stałe, kliknij „Zapisz plik HTML” i nadpisz nim stary plik.':'Kliknij kafelek, żeby go zmienić, albo dodaj nową stronę.';
+}
+function lEditMode(on){$('links').classList.toggle('edit',on);$('lEdit').setAttribute('aria-pressed',on);$('lBar').hidden=!on;if(!on)lFormClose();lRender()}
+function lFormOpen(k){
+  lEditK=k;const l=k<0?{grupa:''}:LINKS[k],f=$('lForm');
+  ['nazwa','url','opis','grupa'].forEach(n=>{f.elements[n].value=l[n]||''});lRateSet(l.ocena||0);
+  f.hidden=false;f.scrollIntoView({block:'nearest'});f.elements.nazwa.focus();
+}
+function lFormClose(){$('lForm').hidden=true;lEditK=-1}
+const lRateSet=v=>{lRateV=v;segOn($('lRate'),'r',String(v))};
+$('lEdit').addEventListener('click',()=>lEditMode(!$('links').classList.contains('edit')));
+$('lAdd').addEventListener('click',()=>lFormOpen(-1));
+$('lCancel').addEventListener('click',lFormClose);
+$('lRate').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lRateSet(+b.dataset.r)});
+$('lForm').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();
+  let url=v('url');if(!/^https?:\/\//i.test(url))url='https://'+url;
+  const l={nazwa:v('nazwa'),opis:v('opis'),url};if(v('grupa')&&v('grupa')!==L_DEF)l.grupa=v('grupa');if(lRateV)l.ocena=lRateV;
+  if(!l.opis)delete l.opis;
+  lEditK<0?LINKS.push(l):LINKS[lEditK]=l;lStore();lFormClose();lRender();SND.ok();
+});
+$('lgrid').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-lk]');if(ed){lFormOpen(+ed.dataset.lk);return}
+  const del=e.target.closest('[data-ldel]');if(del)askTwice(del,()=>{LINKS.splice(+del.dataset.ldel,1);lStore();lFormClose();lRender();SND.soft()});
+});
+$('lReset').addEventListener('click',e=>askTwice(e.currentTarget,()=>{LINKS=STRONY.map(l=>({...l}));lStore();lFormClose();lRender()}));
+$('lSave').addEventListener('click',fileSave);
+lRender();
 
 /* tekst z **pogrubieniem** i [linkami](adres) */
 const mdl=t=>md(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
