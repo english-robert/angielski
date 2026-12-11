@@ -232,7 +232,7 @@ Idę.	I {go} to school.	g</pre>
               <li><code>#deco</code>: ilustracja SVG w nagłówku sekcji, cały kod w jednej linii.</li>
               <li><code>#media</code>: obrazek albo nagranie nad sekcją. Najłatwiej dodać je na karcie, w trybie edycji.</li>
               <li><code>#frame c 1:1</code>: kształt obrazków w Zdrapkach, Podpisz obrazki i Wybierz obrazek: 4:3 (domyślny), 1:1, 16:9 albo dowolny.</li>
-              <li><code>#hide m</code>: trudniejszy Matching. W prawej kolumnie część słowa jest ukryta do czasu połączenia pary.</li>
+              <li><code>#hide m</code>: Matching zaczyna z ukrytą częścią słów w prawej kolumnie. Słowo wraca po połączeniu pary, a oczko przy poleceniu przełącza wszystkie.</li>
               <li>Obrazki dopasowują się po nazwie pliku. TSV zawiera tylko nazwy, same pliki są w karcie HTML albo w Twoim folderze.</li>
               <li><code>#order</code>: kolejność sekcji.</li>
             </ul>
@@ -399,7 +399,20 @@ button:disabled { cursor: default; }
   position: relative; z-index: 1;
   max-width: 980px; margin: 0 auto;
   padding: clamp(1.4rem, 4vw, 2.8rem) clamp(.9rem, 3vw, 2rem) 5rem;
+  zoom: var(--fit, 1);   /* fitScreen: na duzym ekranie karta rosnie proporcjonalnie */
 }
+@media (max-width: 1080px) { #fitBtn { display: none; } }   /* tu karta i tak wypelnia ekran */
+.fit-menu {
+  position: fixed; z-index: 60; display: grid; gap: 2px; min-width: 13rem; padding: .35rem;
+  border-radius: var(--r-lg); background: var(--white); box-shadow: 0 12px 28px -12px rgba(16, 24, 40, .35), 0 0 0 1px rgba(16, 24, 40, .06);
+}
+.fit-menu button {
+  display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; padding: .6rem .8rem;
+  border: 0; border-radius: var(--r); background: none; color: var(--ink); font-weight: 600; font-size: .95rem; text-align: left;
+}
+.fit-menu button:hover { background: var(--tint); }
+.fit-menu button.is-sel { background: var(--solid); color: #fff; }
+.fit-pct { font-variant-numeric: tabular-nums; opacity: .7; }
 
 /* ---------- Naglowek ---------- */
 .top { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.8rem; }
@@ -444,7 +457,7 @@ button:disabled { cursor: default; }
 .badge-btn { border: 0; background: var(--tint); color: var(--dim); border-radius: 999px; padding: .15rem .6rem; font-size: .86rem; font-weight: 600; }
 .badge-btn b { color: var(--ink); }
 .badge-btn:hover, .badge-btn[aria-expanded="true"] { background: var(--tint-2); }
-.badge-panel { margin-top: .7rem; max-height: 50vh; overflow: auto; }
+.badge-panel { margin-top: .7rem; max-height: calc(50vh / var(--fit, 1)); overflow: auto; }
 .badge-help { margin-top: .7rem; color: var(--dim); font-size: .82rem; line-height: 1.5; }
 .badge-help summary { cursor: pointer; font-weight: 600; color: var(--ink); width: fit-content; }
 .badge-help p { margin-top: .35rem; }
@@ -1081,9 +1094,9 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 /* Ksztalt obrazka na kafelku: z sekcji (--ar), wlasny (is-shaped) albo dowolny (is-loose albo sekcja dowolna).
    Na kafelku uchwyt w rogu zmienia rozmiar obrazka w polu, a dowolny kadr ma jeszcze uchwyt wysokosci. */
 :is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) { aspect-ratio: var(--ar, 4 / 3) !important; }
-:is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+:is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
 :is(:is(.sec-cornell:not(.is-free), .sec-label, .sec-pick) :is(.item.sc, .sc-answer, .is-tile > .slot:not(:last-child), .pic-tile) > .media .md-img:not(.is-loose), .md-img.is-shaped) .md-grip.is-cut { display: none; }
-/* Na kafelku pole ma jasne tlo, widoczne tam, gdzie obrazek go nie zakrywa. Ikonka w polu bez stalego ksztaltu:
+/* Na kafelku pole ma jasne tlo, widoczne tam, gdzie obrazek go nie zakrywa. SVG w polu bez stalego ksztaltu:
    caly, z marginesem (w polu o stalym ksztalcie robi to cropEl). */
 :is(.sc, .mt-item, .cat-box, .sc-answer, .pic-tile, .is-tile > .slot:not(:last-child)) > .media .md-img, .pic-tile .md-empty { background: var(--tint-2); }
 :is(.sc, .mt-item, .cat-box, .sc-answer, .pic-tile, .is-tile > .slot:not(:last-child)) > .media .md-img.is-icon img { object-fit: contain !important; padding: 5%; }
@@ -1118,6 +1131,8 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .ed, .edit-bar { background: #1c1f27; color: #fff; }
 .ed { display: flex; align-items: flex-start; gap: .3rem; padding: .4rem; border-radius: var(--r); }
 .ed-media { align-items: center; width: min(400px, 100%); margin-top: .5rem; }
+.ed-frame { flex-wrap: wrap; }
+.ed-frame .is-push { margin-left: auto; }
 .ed-btn {
   display: inline-flex; align-items: center; gap: .4rem; padding: .42rem .75rem; min-height: 38px; flex-shrink: 0;
   border: 0; border-radius: 9px; background: none; color: #fff; font-size: .9rem; font-weight: 600;
@@ -1128,7 +1143,7 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .ed-label { width: 6.6rem; flex-shrink: 0; padding: .55rem .3rem .4rem .6rem; font-size: .9rem; line-height: 1.4; color: #c3c9d4; }
 .ed-field {
   display: block; flex: 1; width: 100%; min-width: 0; padding: .5rem .7rem; border: 0; border-radius: 9px; background: #2f3440; color: #fff;
-  font-size: 1rem; line-height: 1.4; resize: vertical; field-sizing: content; max-height: 60vh; scrollbar-color: #6b7385 transparent;
+  font-size: 1rem; line-height: 1.4; resize: vertical; field-sizing: content; max-height: calc(60vh / var(--fit, 1)); scrollbar-color: #6b7385 transparent;
 }
 .ed-field::placeholder { color: #a9b0bd; }
 .ed-field:focus { outline: 2px solid #fff; }
@@ -1150,15 +1165,15 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 /* Sekcja z tekstem */
 .tx-title { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.3; color: var(--ink); margin-bottom: .5rem; }
 .tx-body { font-size: 1.12rem; line-height: 1.75; }
-.tx-frame { display: block; width: 100%; height: 120px; max-height: 85vh; border: 0; }
-.tx-frame.is-page { height: 85vh; border-radius: var(--r); background: #fff; }
+.tx-frame { display: block; width: 100%; height: 120px; max-height: calc(85vh / var(--fit, 1)); border: 0; }
+.tx-frame.is-page { height: calc(85vh / var(--fit, 1)); border-radius: var(--r); background: #fff; }
 :is(.note-body, .tx-body) :is(ul, ol) { margin: .2rem 0; padding-left: 1.5rem; }
 :is(.note-body, .tx-body) h4 { margin: .3rem 0 .1rem; font-size: 1.12em; color: var(--ink); }
 :is(.note-body, .tx-body) td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
 :is(.note-body, .tx-body) tr:first-child td { font-weight: 700; }
 .edit-bar {
   position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 90;
-  display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw - 1.5rem);
+  display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw / var(--fit, 1) - 1.5rem);
   padding: .7rem .8rem .7rem 1.2rem; border-radius: var(--r-lg);
   font-size: .95rem;
 }
@@ -1315,13 +1330,15 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .rv-level input:checked + .check-mark svg { opacity: 1; }
 .rv-level input:focus-visible + .check-mark { outline: 3px solid var(--accent); outline-offset: 2px; }
 .rv-toolbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.6rem;
   padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 2px solid var(--tint);
 }
 .rv-sort { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .4rem; color: var(--dim); font-size: .92rem; }
-.rv-sort button { padding: .38rem .85rem; border-radius: 999px; border: 0; background: var(--tint); color: var(--ink); font-weight: 600; font-size: .9rem; }
+.rv-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--dim) 17%, transparent); }
+.rv-sort button { padding: .38rem .9rem; border-radius: 999px; border: 0; background: none; color: var(--ink); font-weight: 600; font-size: .9rem; }
+.rv-sort button:not(.is-sel):hover { background: color-mix(in srgb, var(--dim) 15%, transparent); }
 .rv-sort button.is-sel { background: var(--solid); color: #fff; }
-.rv-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rv-tools { display: flex; gap: .4rem; margin-left: auto; }
 .rv-hint { color: var(--dim); font-size: .9rem; margin-bottom: 1rem; }
 .rv-print-legend { display: none; }
 .rv-empty { color: var(--dim); }
@@ -1356,6 +1373,85 @@ body.diff-hidden .rv-rate, body.diff-hidden .rv-print-level { display: none !imp
 .rv-chips-cover svg { width: 1.05em; height: 1.05em; }
 .rv-chips.is-shown .rv-chips-cover { display: none; }
 .rv-finish { text-align: center; margin-top: 1.3rem; }
+/* Fiszki: talia w 3D. Kolorowy awers z pytaniem, bialy rewers z odpowiedzia, dwie nastepne karty wystaja spod spodu. */
+.review-card { overflow-x: clip; }   /* odlatujaca karta nie poszerza strony */
+.fc { display: grid; gap: 1.2rem; max-width: 40rem; margin: .4rem auto 0; }
+.fc-head { display: flex; align-items: center; gap: .9rem; }
+.fc-bar { flex: 1; height: 10px; border-radius: 99px; background: var(--tint-2); overflow: hidden; }
+.fc-bar span { display: block; height: 100%; border-radius: inherit; background: var(--solid); transition: width .4s; }
+.fc-count { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fc-deck { display: grid; perspective: 1400px; padding-bottom: 2.6rem; }
+.fc-mover {
+  grid-area: 1 / 1; position: relative; display: grid; transform-style: preserve-3d; touch-action: pan-y;
+  transition: transform .45s cubic-bezier(.3, .7, .2, 1);
+}
+.fc-mover[data-depth="0"] { z-index: 3; }
+.fc-mover[data-depth="1"] { z-index: 2; transform: translateY(22px) scale(.95); }
+.fc-mover[data-depth="2"] { z-index: 1; transform: translateY(44px) scale(.9); animation: fc-fade .4s; }
+.fc-mover:not([data-depth="0"]) { pointer-events: none; }
+.fc-mover.is-gone { z-index: 4; transition: transform .42s cubic-bezier(.5, 0, .9, .5); }
+.fc-mover.is-drag { transition: none; cursor: grabbing; user-select: none; }
+.fc-mover.is-enter { animation: fc-in .35s cubic-bezier(.3, .7, .2, 1); }
+@keyframes fc-in { from { transform: translateY(22px) scale(.95); } }
+@keyframes fc-fade { from { opacity: 0; } }
+.fc-card { display: grid; cursor: pointer; outline: none; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, .7, .2, 1); }
+.fc.is-flipped .fc-mover[data-depth="0"] .fc-card, .fc-mover.is-gone .fc-card { transform: rotateY(180deg); }
+.fc.is-flipped .fc-mover[data-depth="0"] .fc-card { cursor: grab; }
+.fc-card:focus-visible .fc-face { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fc-face {
+  grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  box-sizing: border-box; min-height: 17rem; padding: 2.4rem 2rem; border-radius: var(--r-xl); text-align: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 10px 22px -14px rgba(16, 24, 40, .45);
+  transition: background .45s, opacity .4s;
+}
+.fc-front { background: var(--solid); color: #fff; }
+.fc-mover[data-depth="1"] .fc-front { background: color-mix(in srgb, var(--solid) 72%, #fff); }
+.fc-mover[data-depth="2"] .fc-front { background: color-mix(in srgb, var(--solid) 45%, #fff); }
+.fc-mover.is-gone .fc-face { opacity: 0; }
+.fc-deck.is-sizing .fc-face { height: var(--fh); overflow: hidden; transition: height .38s cubic-bezier(.3, .7, .2, 1), background .45s, opacity .4s; }
+.fc-back { transform: rotateY(180deg); background: var(--white); }
+.fc-text { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; overflow-wrap: anywhere; }
+.fc-ans { color: var(--solid); }
+.fc-gap { padding: 0 .25em; border-radius: 8px; background: var(--tint); }
+.fc-err { display: flex; justify-content: center; gap: .55rem; margin-top: .5rem; font-family: var(--font-body); font-size: 1.1rem; font-weight: 600; }
+/* Obrazek lezy wprost na karcie: zaokraglony, z lekkim cieniem. Bez tekstu jest wiekszy. */
+.fc-pic .media { margin: 0; }
+.fc-pic .md-img { border-radius: var(--r-lg); box-shadow: 0 8px 18px -10px rgba(16, 24, 40, .5); }
+.fc-front .md-img { background: var(--white); box-shadow: 0 0 0 4px rgba(255, 255, 255, .3), 0 10px 20px -12px rgba(16, 24, 40, .55); }   /* przezroczysta grafika na jasnym tle, a nie na kolorze karty */
+.fc-pic .md-img:not([style*="aspect-ratio"]) img { max-height: 200px; }
+.fc-pic:has(.md-img[style*="aspect-ratio"]) { width: min(100%, 17rem); }   /* obrazek w kadrze nie ma wlasnej szerokosci */
+.fc-pic .md-img[style*="aspect-ratio"] { width: 100% !important; }
+.fc-front.is-pic-only .fc-pic:has(.md-img[style*="aspect-ratio"]) { width: min(100%, 22rem); }
+.fc-front.is-pic-only .fc-pic .md-img:not([style*="aspect-ratio"]) img { max-height: 260px; }
+.fc-emoji .sc-pic { width: 136px; height: 136px; border-radius: 50%; background: rgba(255, 255, 255, .18); box-shadow: none; }
+.fc-emoji .sc-pic img { width: 100px; height: 100px; }
+.fc .rv-chips { margin-top: 0; }
+.fc .rv-chips-list { justify-content: center; gap: .45rem; }
+.fc .rv-chip { padding: .3rem .8rem; border-radius: 10px; font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+.fc .rv-chips-cover { font-size: 1rem; }
+.fc-say { position: absolute; top: .8rem; right: .8rem; }
+.fc-back .rv-written, .fc-note { width: 100%; text-align: left; }
+.fc-rate { margin-top: .3rem; }
+.fc-stamp {
+  position: absolute; top: 1.4rem; z-index: 5; padding: .35rem .9rem; border-radius: 10px; pointer-events: none;
+  font-weight: 800; font-size: 1.25rem; color: #fff; transform: rotate(-8deg);
+}
+.fc-stamp.is-yes { left: 1.2rem; background: var(--ok); opacity: var(--yes, 0); }
+.fc-stamp.is-no { right: 1.2rem; background: var(--bad); opacity: var(--no, 0); transform: rotate(8deg); }
+.fc-mover.is-gone .fc-stamp { opacity: 0; transition: opacity .42s ease-in; }
+.fc-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; }
+.fc-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: .25rem; margin-top: -.5rem; }
+.fc-tool { display: inline-flex; align-items: center; gap: .35rem; padding: .42rem .8rem; border: 0; border-radius: 999px; background: none; color: var(--dim); font-weight: 600; font-size: .9rem; }
+.fc-tool svg { width: 1.05em; height: 1.05em; }
+.fc-tool:hover:not(:disabled) { background: color-mix(in srgb, var(--dim) 14%, transparent); color: var(--ink); }
+.fc-tool:disabled { opacity: .4; cursor: default; }
+.fc-tool.is-redo svg { transform: scaleX(-1); }
+.fc-btns .pill-btn { padding: .7rem 1.35rem; font-size: 1rem; }
+.fc:not(.is-flipped) .fc-post, .fc.is-flipped .fc-pre { display: none; }
+.fc-end { display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1rem; text-align: center; }
+.fc-end-title { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--ink); }
+.fc-end-sub { margin: 0 0 1rem; color: var(--dim); font-size: 1.05rem; }
+@media (prefers-reduced-motion: reduce) { .fc-mover, .fc-card { transition: none; animation: none; } }
 
 /* Zaslona odpowiedzi */
 .wsc { cursor: pointer; }
@@ -1511,6 +1607,8 @@ body.style-notebook {
   .style-color :is(.progress-track, .badge-btn) { background: #fff; }
   .style-color .progress-fill { background: var(--solid); }
   .style-color .review-card, .style-color .finale { background: var(--tint); }
+  .style-color .rv-item { background: var(--white); }   /* inaczej wiersze zlewaja sie z tlem powtorki */
+  .style-color .rv-item .rv-written { background: var(--tint); }
   .style-color .sec {
     --solid: var(--c); --accent: var(--c);
     --ink: color-mix(in srgb, var(--c) 72%, #000);
@@ -1610,6 +1708,7 @@ body.style-notebook {
 /* ---------- Druk i PDF ---------- */
 @media print {
   html { font-size: 15px; }
+  .app { zoom: 1; }
   body { background: #fff; }
   .bg-fx, .progress, .sec-actions, .sec-fb, .sec-instr, .ibtn, .btns, .cover-btn, .rv-chips-cover,
   .review-prompt, .finale, .foot, .toast, .dict, .dict-pick, .rv-levels, .rv-toolbar, .rv-hint, .rv-rate, .diff-overlay,
@@ -1660,7 +1759,7 @@ body.style-notebook {
    i drobne narzedzia tekstowe oraz losujace. Parser danych jest w kreatorze.
    ===================================================================== */
 
-const WS_VERSION = '8.2';
+const WS_VERSION = '8.3';
 
 /* ---------- Rejestr typow zadan ----------
    Kolejnosc tablicy = domyslna kolejnosc sekcji na karcie.
@@ -1926,6 +2025,8 @@ const ICO = {
   eyeOff: SVG('<path d="M3.5 3.5l17 17"/><path d="M9.6 5.9A9.4 9.4 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 01-3.5 4.2"/><path d="M6.2 7.8A17 17 0 002.5 12S6 18.5 12 18.5c1 0 1.9-.2 2.7-.5"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>'),
   teacher: SVG('<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5L11 13"/><path d="M18 14v4.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 18.5v-11A1.5 1.5 0 015.5 6H10"/>'),
   review: SVG('<path d="M3.5 9.5a8.5 8.5 0 0114.3-3.3L20.5 9"/><path d="M20.5 4.5V9H16"/><path d="M20.5 14.5a8.5 8.5 0 01-14.3 3.3L3.5 15"/><path d="M3.5 19.5V15H8"/>'),
+  expand: SVG('<path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M9 20H4v-5"/><path d="M15 20h5v-5"/>'),
+  restart: SVG('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>'),
   undo: SVG('<path d="M3.5 6v5.5H9"/><path d="M4.6 11.5a8 8 0 113 8"/>'),
   print: SVG('<path d="M7 8.5V3.5h10v5"/><path d="M7 17.5H4.5v-6A2.5 2.5 0 017 9h10a2.5 2.5 0 012.5 2.5v6H17"/><rect x="7" y="14.5" width="10" height="6" rx="1"/>'),
   back: SVG('<path d="M21 5.5H9.2L3 12l6.2 6.5H21z"/><path d="M12.5 9.5l5 5"/><path d="M17.5 9.5l-5 5"/>'),
@@ -2167,6 +2268,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDict();
    Nazwa pliku: kody znakow wielkimi literami; FE0F tylko w sekwencjach z ZWJ.
    Bez internetu (blad obrazka) zostaje zwykle emoji. */
 const OPENMOJI = 'https://cdn.jsdelivr.net/npm/openmoji@17.0.0/color/svg/';
+/* Emoji w poleceniu staje sie obrazkiem (zdrapki, fiszki); tekst zostaje bez niego. */
+function picSplit(pl) {
+  const em = String(pl || '').match(new RegExp(EMOJI_RE.source, 'u'));
+  return { em: em && em[0], text: em ? pl.replace(em[0], '').replace(/\s{2,}/g, ' ').trim() : (pl || '') };
+}
 function scPic(e) {
   const cps = Array.from(e).map(c => c.codePointAt(0).toString(16).toUpperCase());
   const file = (cps.includes('200D') ? cps : cps.filter(c => c !== 'FE0F')).join('-');
@@ -2196,6 +2302,9 @@ function linkKey(r) {
 }
 ROWS.forEach((r, i) => { (LINK[linkKey(r)] = LINK[linkKey(r)] || []).push(i); });
 function linked(gi) { return LINK[linkKey(ROWS[gi])] || [gi]; }
+/* Ten sam wpis bywa w kilku zadaniach, a obrazek albo notatka tylko w jednym (np. w zdrapkach): bierzemy je stamtad. */
+const picHost = (gi, part) => linked(gi).map(i => part ? ROWS[i][part] || {} : ROWS[i]).find(x => hasMedia(x)) || null;
+const noteRow = gi => linked(gi).find(i => hasNote(ROWS[i])) ?? gi;
 
 /* ---------- Stan ---------- */
 function freshState() { return { v: 3, done: [], level: {}, s: {} }; }
@@ -2919,30 +3028,27 @@ function sectionEl(u) {
 const FRAMES = ['4:3', '1:1', '16:9', 'dowolny'];
 const FRAMED = ['cornell', 'label', 'pick'];   // sekcje z jednym ksztaltem obrazkow
 const sameShape = entry => entry.replace(/(#[\d.]+(?:,[\d.]+){4}),[\d.]+$/, '$1');   // bez wlasnego ksztaltu obrazka
-/* Ksztalt sekcji ustawia wszystkie obrazki naraz; potem kazdy (poza Wybierz obrazek) mozna zmienic osobno. */
+/* Pasek obrazkow sekcji. Ksztalt ustawia wszystkie obrazki naraz; potem kazdy (poza Wybierz obrazek) mozna zmienic
+   osobno. Z prawej: wszystkie wypelnione i na srodku albo z powrotem domyslne (kasuje reczne ustawienia). */
 function framePicker(s, type) {
   const now = s.frame || '4:3', units = UNITS.filter(x => x.sec === s);
-  return [h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Kształt', title: 'Kształt wszystkich obrazków w tej sekcji' }),
+  const redo = fn => { fn(); units.forEach(draw); step(); };
+  return h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Obrazki' }),
     FRAMES.filter(f => type !== 'pick' || f !== 'dowolny').map(f =>
-      h('button', { type: 'button', class: 'ed-btn' + (f === now ? ' is-on' : ''), text: f === 'dowolny' ? 'Dowolny' : f,
-        onclick: () => {
+      h('button', { type: 'button', class: 'ed-btn' + (f === now ? ' is-on' : ''), text: f === 'dowolny' ? 'Dowolny' : f, title: 'Kształt wszystkich obrazków w tej sekcji',
+        onclick: () => redo(() => {
           s.frame = f === '4:3' ? '' : f;
           units.forEach(u => u.rows.forEach(gi => [ROWS[gi], ROWS[gi].ans, decoyHost(ROWS[gi])].forEach(b => { if (b && b.media) b.media = b.media.map(sameShape); })));
-          units.forEach(draw); step();
-        } }))),
-  /* Wszystkie obrazki naraz: wypelnione i na srodku albo z powrotem domyslne (kasuje reczne ustawienia). */
-  h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Obrazki' }),
-    [['Wypełnij wszystkie', true, 'Każdy obrazek wypełnia kadr, na środku'], ['Domyślnie', false, 'Zdjęcia wypełniają kadr, ikonki są całe z marginesem. Kasuje ręczne ustawienia obrazków.']].map(([text, all, title]) =>
-      h('button', { type: 'button', class: 'ed-btn', text, title, onclick: () => {
-        units.forEach(u => $$('.is-tile > .slot:not(:last-child) .md-img', u.el).forEach(fr => { if (fr._fit) fr._fit(all); }));
-        units.forEach(draw); step();
-      } })))];
+        }) })),
+    [['Wypełnij wszystkie', true, 'Każdy obrazek wypełnia kadr, na środku'], ['Domyślnie', false, 'Zdjęcia wypełniają kadr, SVG są całe z marginesem. Kasuje ręczne ustawienia obrazków.']].map(([text, all, title], j) =>
+      h('button', { type: 'button', class: 'ed-btn' + (j ? '' : ' is-push'), text, title,
+        onclick: () => redo(() => units.forEach(u => $$('.is-tile > .slot:not(:last-child) .md-img', u.el).forEach(fr => { if (fr._fit) fr._fit(all); }))) })));
 }
-/* Trudniejszy Matching: w prawej kolumnie czesc slowa jest ukryta, dopoki para nie jest polaczona. */
+/* Matching: jak prawa kolumna wyglada na poczatku. Uczen i tak przelacza ja oczkiem. */
 function hidePicker(s) {
-  return h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Prawa kolumna' }), [['Całe słowa', false], ['Ukryj część', true]].map(([text, on]) =>
+  return h('div', { class: 'ed ed-frame' }, h('span', { class: 'ed-label', text: 'Na początku', title: 'Prawa kolumna na początku. Oczko przy poleceniu i tak ją przełącza.' }), [['Całe słowa', false], ['Ukryj część słów', true]].map(([text, on]) =>
     h('button', { type: 'button', class: 'ed-btn' + (!!s.hide === on ? ' is-on' : ''), text,
-      onclick: () => { s.hide = on; UNITS.filter(x => x.sec === s).forEach(draw); step(); } })));
+      onclick: () => { s.hide = on; UNITS.filter(x => x.sec === s).forEach(x => { delete S(x).shown; draw(x); }); step(); } })));
 }
 function draw(u) {
   const s = u.sec;
@@ -3393,25 +3499,26 @@ MOD.matching = {
       colL.appendChild(h('div', { class: 'mt-row' },
         iconBtn('solve', 'Połącz tę parę', () => { if (!st.pairs.includes(gi)) { sound('correct'); match(gi, false); } }, 'ibtn-side'), b));
     });
-    const hide = !!u.sec.hide;   // wymowa tez czeka, bo zdradzilaby slowo
-    const masks = hide ? maskAll(right.map(it => it.text)) : [];
+    /* Oczko ukrywa czesc slow w prawej kolumnie i znow je odslania (z #hide m slowa sa ukryte od poczatku).
+       Polaczone pary zostaja odsloniete. Wymowa czeka razem ze slowem, bo zdradzilaby je. */
+    const masks = maskAll(right.map(it => it.text));
     right.forEach((it, i) => {
-      const txt = document.createTextNode(it.text), hid = hide && it.text ? h('span', { class: 'mt-hid' }, masks[i]) : null;
-      const b = h('button', { type: 'button', class: 'mt-item' + (it.gi < 0 ? ' mt-decoy' : ''), 'data-gi': it.gi, onclick: () => pick('R', it.gi, b) }, it.gi < 0 ? null : placeEl(ROWS[it.gi].ans, it.text),
-        hid || txt);
+      const txt = document.createTextNode(it.text), hid = it.text ? h('span', { class: 'mt-hid' }, masks[i]) : null;
+      const b = h('button', { type: 'button', class: 'mt-item' + (it.gi < 0 ? ' mt-decoy' : ''), 'data-gi': it.gi, onclick: () => pick('R', it.gi, b) }, it.gi < 0 ? null : placeEl(ROWS[it.gi].ans, it.text), txt);
       Object.assign(b, { _txt: txt, _hid: hid });
       if (it.gi >= 0) R[it.gi] = b;
       const box = h('div', { class: 'mt-box' }, b, it.gi >= 0 ? h('div', { class: 'diff-overlay' }, diffWidget(it.gi)) : null);
-      colR.appendChild(h('div', { class: 'mt-row' }, box, levelBadge(it.gi), ttsBtn(it.text || ' ', 'ibtn-side' + (it.text && !hide ? '' : ' is-blank'))));
+      colR.appendChild(h('div', { class: 'mt-row' }, box, levelBadge(it.gi), ttsBtn(it.text || ' ', 'ibtn-side' + (it.text ? '' : ' is-blank'))));
     });
-    /* Oczko odslania i znow ukrywa slowa; polaczone pary zostaja odsloniete. */
-    const reveal = hide && iconBtn('eye', '', () => { sound('tap'); st.shown = !st.shown; save(); showAll(); }, 'mt-eye');
+    const shown = () => st.shown == null ? !u.sec.hide : st.shown;
+    const reveal = right.some(it => it.text) && iconBtn('eye', '', () => { sound('tap'); st.shown = !shown(); save(); showAll(); }, 'mt-eye');
     function showAll() {
-      $$('.mt-item', colR).forEach(b => { if (b._hid && !b.classList.contains('is-paired') && !!b._hid.parentNode === !!st.shown) unmask(b, !st.shown); });
-      reveal.innerHTML = st.shown ? ICO.eyeOff : ICO.eye;   // ikonka mowi, co zrobi klikniecie
-      reveal.title = st.shown ? 'Ukryj część słów' : 'Odsłoń słowa';
+      const on = shown();
+      $$('.mt-item', colR).forEach(b => { if (b._hid && !b.classList.contains('is-paired') && !!b._hid.parentNode === on) unmask(b, !on); });
+      reveal.innerHTML = on ? ICO.eyeOff : ICO.eye;   // ikonka mowi, co zrobi klikniecie
+      reveal.title = on ? 'Ukryj część słów' : 'Odsłoń słowa';
       reveal.setAttribute('aria-label', reveal.title);
-      reveal.setAttribute('aria-pressed', st.shown ? 'true' : 'false');
+      reveal.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     if (reveal) { u.instr.appendChild(reveal); showAll(); }
     append(body, h('div', { class: 'mt-grid' }, colL, colR));
@@ -4074,11 +4181,10 @@ MOD.cornell = {
 
       const write = writeBox('Napisz swoją odpowiedź', 'Twoja odpowiedź, zanim zdrapiesz…', st.text[gi], v => { st.text[gi] = v; });
 
-      const em = String(r.pl).match(new RegExp(EMOJI_RE.source, 'u'));
-      const text = em ? r.pl.replace(em[0], '').replace(/\s{2,}/g, ' ').trim() : r.pl;
+      const { em, text } = picSplit(r.pl);
       append(item, [
         h('div', { class: 'sc-head' + (em ? ' has-pic' : '') + (em && !text ? ' is-pic-only' : '') },
-          em ? scPic(em[0]) : null,
+          em ? scPic(em) : null,
           text ? h('span', { class: 'sc-prompt', text: text }) : null),
         write,
         zone,
@@ -4653,6 +4759,12 @@ MOD.text = {
 const ROW_TYPES = {};
 D.sections.forEach(sec => sec.rows.forEach(gi => { (ROW_TYPES[gi] = ROW_TYPES[gi] || {})[sec.type] = true; }));
 function inType(gi, t) { return !!(ROW_TYPES[gi] && ROW_TYPES[gi][t]); }
+/* Podpisz obrazki i Wybierz obrazek pokazuja tylko obrazek wiersza. Obrazek wklejony kiedys przy podpisie (do odpowiedzi)
+   przenosimy tam, gdzie widac go na karcie. */
+ROWS.forEach((r, gi) => {
+  const types = Object.keys(ROW_TYPES[gi] || {});
+  if (types.length && types.every(t => t === 'label' || t === 'pick') && !(r.media || []).length && ((r.ans || {}).media || []).length) { r.media = r.ans.media; r.ans.media = []; }
+});
 function reviewable(gi) { return Object.keys(ROW_TYPES[gi] || {}).some(t => TYPE[t].review); }
 
 function writtenText(gi) {
@@ -4676,7 +4788,7 @@ function ratedRows() {
 }
 
 /* ---------- Szybka powtorka ---------- */
-let reviewSort = 'level';
+let reviewSort = 'level', reviewSeed = 0;
 
 function reviewFilter() {
   if (diffHidden) return null;               // bez oznaczen pokazujemy wszystko
@@ -4697,6 +4809,7 @@ function reviewItems() {
     seen[k] = true;
     out.push(i);
   });
+  if (reviewSort === 'random') return shuffled(out, makeRng(reviewSeed));
   if (reviewSort === 'level') {
     const rank = i => (level(i) ? LEVEL_ORDER.indexOf(level(i)) : 9);
     out.sort((a, b) => rank(a) - rank(b) || a - b);
@@ -4723,33 +4836,36 @@ function reviewAnswer(gi) {
   return { el: bar(stripBraces(r.en) || 'obrazek') };
 }
 
+/* Sentence Unscramble: rozsypane slowa jako podpowiedz, zasloniete do klikniecia (lista i fiszki). */
+function scrambleHint(gi) {
+  if (!inType(gi, 'unscramble')) return null;
+  const words = stripBraces(ROWS[gi].en).split(/\s+/).filter(Boolean);
+  if (words.length < 3) return null;
+  const mixed = shuffledDifferent(words, makeRng(hashStr('rv' + gi)));
+  const wrap = h('span', { class: 'rv-chips' },
+    h('span', { class: 'rv-chips-list' }, mixed.map(w => h('span', { class: 'rv-chip', text: w }))),
+    h('button', { type: 'button', class: 'rv-chips-cover', html: ICO.eye + '<span>Pokaż rozsypane słowa</span>', onclick: e => { e.stopPropagation(); wrap.classList.add('is-shown'); sound('tap'); } }));
+  wrap.addEventListener('click', e => { if (wrap.classList.contains('is-shown') && !e.target.closest('.rv-chips-cover')) { wrap.classList.remove('is-shown'); sound('tap'); } });
+  return wrap;
+}
+
 function reviewItem(gi) {
   const r = ROWS[gi];
   const ans = reviewAnswer(gi);
   const L = level(gi);
-  let chips = null;
-  if (inType(gi, 'unscramble')) {
-    const words = stripBraces(r.en).split(/\s+/).filter(Boolean);
-    if (words.length >= 3) {
-      const mixed = shuffledDifferent(words, makeRng(hashStr('rv' + gi)));
-      const wrap = h('span', { class: 'rv-chips' },
-        h('span', { class: 'rv-chips-list' }, mixed.map(w => h('span', { class: 'rv-chip', text: w }))),
-        h('button', { type: 'button', class: 'rv-chips-cover', html: ICO.eye + '<span>Pokaż rozsypane słowa</span>', onclick: e => { e.stopPropagation(); wrap.classList.add('is-shown'); sound('tap'); } }));
-      wrap.addEventListener('click', e => { if (wrap.classList.contains('is-shown') && !e.target.closest('.rv-chips-cover')) { wrap.classList.remove('is-shown'); sound('tap'); } });
-      chips = wrap;
-    }
-  }
+  const chips = scrambleHint(gi);
   const eye = h('button', { type: 'button', class: 'ibtn ibtn-sm rv-eye', title: 'Odsłoń odpowiedź', 'aria-label': 'Odsłoń lub zasłoń odpowiedź', html: ICO.eye,
     onclick: e => { const it = e.currentTarget.closest('.rv-item'); const open = !!$('.wsc.is-covered', it); $$('.wsc', it).forEach(b => barOpen(b, open)); sound('tap'); } });
   const written = writtenText(gi);
   const extra = [];
   if (ans.err) extra.push(h('div', { class: 'rv-after rv-err' }, h('span', { class: 'is-bad-word', text: ans.err.bad }), h('span', { text: '→' }), h('span', { class: 'is-good-word', text: ans.err.fix })));
-  if (hasMedia(r.ans)) extra.push(h('div', { class: 'rv-after' }, mediaEl(r.ans)));
-  extra.push(noteEl(gi, 'rv-after'));
+  const ansPic = picHost(gi, 'ans');
+  if (ansPic) extra.push(h('div', { class: 'rv-after' }, mediaEl(ansPic)));
+  extra.push(noteEl(noteRow(gi), 'rv-after'));
   return h('div', { class: 'rv-item', 'data-row': gi },
     L ? h('span', { class: 'rv-print-level', style: '--lc:' + LEVELS[L].color, html: LEVELS[L].ico }) : null,
     h('div', { class: 'rv-main' },
-      h('div', { class: 'rv-pl' }, r.pl ? h('span', { text: r.pl }) : h('span', { class: 'rv-pic' }, mediaEl(r)), chips, h('div', { class: 'rv-rate' }, diffWidget(gi))),
+      h('div', { class: 'rv-pl' }, r.pl ? h('span', { text: r.pl }) : h('span', { class: 'rv-pic' }, mediaEl(picHost(gi) || r)), chips, h('div', { class: 'rv-rate' }, diffWidget(gi))),
       h('span', { class: 'rv-arrow', text: '→' }),
       h('div', { class: 'rv-ans' }, ans.el),
       h('div', { class: 'btns rv-btns' }, eye, ttsBtn(reviewSpeech(gi), 'ibtn-sm'))),
@@ -4766,6 +4882,9 @@ function reviewSpeech(gi) {
 function buildReview() {
   const box = $('#rvResult');
   if (!box) return;
+  const hint = $('#rvHint');
+  if (hint) hint.textContent = reviewMode === 'cards' ? 'Przypomnij sobie odpowiedź i odwróć kartę (klik albo spacja). Potem przesuń ją w prawo, jeśli wiesz, a w lewo, jeśli jeszcze nie. Na klawiaturze: → i ←, a Ctrl+Z cofa.'
+    : 'Kliknij odpowiedź, żeby odsłonić ją do tego miejsca, albo przeciągnij po niej. Strzałki ← → odsłaniają po literze.';
   const want = reviewFilter();
   if (want && !want.length) { box.innerHTML = ''; box.appendChild(h('p', { class: 'rv-empty', text: 'Zaznacz przynajmniej jeden poziom.' })); return; }
   const items = reviewItems();
@@ -4775,9 +4894,238 @@ function buildReview() {
     box.appendChild(h('p', { class: 'rv-empty', text: 'Nic tu jeszcze nie ma. Oznacz słowa w zadaniach albo wybierz inne poziomy.' }));
     return;
   }
+  if (reviewMode === 'cards') { fcBuild(box, items); return; }
   box.appendChild(h('div', { class: 'rv-list' }, items.map(reviewItem)));
   syncRevealAll();
 }
+
+/* ---------- Fiszki w powtorce ----------
+   Talia: na wierzchu jedna karta, pod nia dwie nastepne. Uczen przypomina sobie odpowiedz, odwraca karte
+   (klik albo spacja) i ocenia sie: „Wiem” wyrzuca karte w prawo, „Jeszcze nie” w lewo i odklada ja na koniec talii.
+   Odwrocona karte mozna tez przeciagnac w bok (mysz albo palec). Na rewersie mozna zmienic oznaczenie trudnosci;
+   same oceny „Wiem”/„Jeszcze nie” nie zmieniaja oznaczen ani punktow. */
+let reviewMode = LS.get('ws-rv-mode') === 'cards' ? 'cards' : 'list';
+let fc = null;   // talia: key (filtr), ids/all (karty z listy), queue, total, known, again (karty z „Jeszcze nie”), flipped, busy, past/future (Cofnij, Ponów)
+const fcDeck = (list, base) => Object.assign({}, base, { queue: list.slice(), total: list.length, known: 0, again: new Set(), flipped: false, busy: false, past: [], future: [] });
+const fcSnap = () => ({ queue: fc.queue.slice(), total: fc.total, known: fc.known, again: [...fc.again], flipped: fc.flipped });
+function fcPut(s) { Object.assign(fc, { queue: s.queue.slice(), total: s.total, known: s.known, again: new Set(s.again), flipped: s.flipped }); }
+function setReviewMode(m) {
+  reviewMode = m;
+  LS.set('ws-rv-mode', m);
+  sound('tap');
+  $$('.rv-mode button').forEach(b => { b.classList.toggle('is-sel', b.dataset.mode === m); b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+  buildReview();
+}
+/* Zaczeta talia zostaje, dopoki nie zmieni sie filtr (np. po oznaczeniu karty na rewersie). Inna kolejnosc
+   tylko przestawia karty, ktore zostaly w talii: postep sie nie zeruje. */
+function fcBuild(box, items) {
+  const key = (reviewFilter() || []).join(','), ids = items.join(',');
+  const started = fc && (fc.known || fc.again.size || fc.flipped || fc.queue.length !== fc.all.length);
+  const same = fc && fc.all.length === items.length && fc.all.every(i => items.includes(i));
+  if (!fc || fc.key !== key || (fc.ids !== ids && !same && !started)) fc = fcDeck(items, { key, ids, all: items });
+  else if (fc.ids !== ids && same) {
+    const left = new Set(fc.queue);
+    Object.assign(fc, { ids, all: items, queue: items.filter(i => left.has(i)), flipped: false });
+  }
+  box.appendChild(h('div', { class: 'fc' }));
+  fcRender();
+}
+/* Nowa runda (od nowa, trudne, w innej kolejnosci); da sie ja cofnac. */
+function fcStart(list) {
+  if (fc.busy) return;
+  fc.future = [];
+  fcStep(fc.past);
+  fcPut({ queue: list, total: list.length, known: 0, again: [], flipped: false });
+  sound('tap');
+  fcRender();
+}
+function fcStep(to) { to.push(fcSnap()); }
+/* Cofnij i Ponow przechodza miedzy zapisanymi stanami talii; cofnieta ocena pokazuje karte znow odwrocona. */
+function fcTravel(back) {
+  const from = back ? fc.past : fc.future, to = back ? fc.future : fc.past;
+  if (!from.length || fc.busy) return;
+  fcStep(to);
+  fcPut(from.pop());
+  fc.enter = true;
+  sound('tap');
+  fcRender();
+}
+function fcTools() {
+  const b = (ico, text, on, fn, cls) => h('button', { type: 'button', class: 'fc-tool' + (cls || ''), disabled: !on, html: ico + '<span>' + text + '</span>', onclick: fn });
+  return h('div', { class: 'fc-tools' },
+    b(ICO.undo, 'Cofnij', fc.past.length, () => fcTravel(true)),
+    b(ICO.undo, 'Ponów', fc.future.length, () => fcTravel(false), ' is-redo'),
+    b(ICO.restart, 'Od nowa', fc.known || fc.again.size || fc.total !== fc.all.length, () => fcStart(fc.all)));
+}
+function fcRender() {
+  const wrap = $('#rvResult .fc');
+  if (!wrap) return;
+  const was = $('.fc-face', wrap), oldH = was ? was.offsetHeight : 0;
+  wrap.innerHTML = '';
+  wrap.classList.toggle('is-flipped', fc.flipped);
+  if (!fc.queue.length) { append(wrap, [fcEnd(), fcTools()]); return; }
+  const enter = fc.enter;
+  fc.enter = false;
+  append(wrap, [
+    fcHead(),
+    h('div', { class: 'fc-deck' }, fc.queue.slice(0, 3).map((gi, d) => d ? h('div', { class: 'fc-mover', 'data-depth': d }, h('div', { class: 'fc-card' }, fcFront(gi))) : fcTop(gi, enter))),
+    h('div', { class: 'fc-btns' },
+      h('button', { type: 'button', class: 'pill-btn fc-pre', html: ICO.eye + '<span>Odwróć kartę</span>', onclick: fcFlip }),
+      h('button', { type: 'button', class: 'pill-btn fc-post fc-no', html: ICO.review + '<span>Jeszcze nie</span>', onclick: () => fcRate(false) }),
+      h('button', { type: 'button', class: 'pill-btn is-primary fc-post', html: ICO.check + '<span>Wiem</span>', onclick: () => fcRate(true) })),
+    fcTools()]);
+  fcResize(oldH);
+}
+/* Nowa karta bywa wyzsza albo nizsza: wysokosc przechodzi plynnie zamiast skakac. */
+function fcResize(oldH) {
+  const deck = $('#rvResult .fc-deck'), newH = deck ? $('.fc-face', deck).offsetHeight : 0;
+  if (!oldH || Math.abs(newH - oldH) < 3 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  deck.style.setProperty('--fh', oldH + 'px');
+  deck.classList.add('is-sizing');
+  void deck.offsetHeight;
+  deck.style.setProperty('--fh', newH + 'px');
+  setTimeout(() => { deck.classList.remove('is-sizing'); deck.style.removeProperty('--fh'); }, 400);
+}
+function fcHead() {
+  return h('div', { class: 'fc-head' },
+    h('div', { class: 'fc-bar', title: 'Karty z „Wiem”' }, h('span', { style: 'width:' + (fc.known / fc.total * 100) + '%' })),
+    h('span', { class: 'fc-count', text: fc.known + ' / ' + fc.total }));
+}
+function fcAnswer(gi) {
+  const r = ROWS[gi];
+  if (inType(gi, 'error')) {
+    const p = errorParts(r.en);
+    if (p && p.fixed) return [h('div', { text: p.fixed }), h('div', { class: 'fc-err' }, h('span', { class: 'is-bad-word', text: p.bad }), h('span', { text: '→' }), h('span', { class: 'is-good-word', text: p.fix }))];
+  }
+  if (inType(gi, 'gapfill') && hasBraces(r.en)) return h('span', null, gapParts(r.en).map(p => p.gap ? h('span', { class: 'fc-gap', text: p.show }) : p.text));
+  return stripBraces(r.en) || null;
+}
+/* Awers: obrazek (albo emoji z polecenia jako obrazek), tekst i w Unscramble zasloniete rozsypane slowa. */
+function fcFront(gi) {
+  const p = picSplit(ROWS[gi].pl), pic = picHost(gi), chips = scrambleHint(gi);
+  return h('div', { class: 'fc-face fc-front' + (p.text || chips ? '' : ' is-pic-only') },
+    pic ? h('div', { class: 'fc-pic' }, mediaEl(pic)) : p.em ? h('div', { class: 'fc-pic fc-emoji' }, scPic(p.em)) : null,
+    p.text ? h('div', { class: 'fc-text', text: p.text }) : null,
+    chips);
+}
+function fcTop(gi, enter) {
+  const ans = fcAnswer(gi), ansPic = picHost(gi, 'ans'), written = writtenText(gi);
+  const back = h('div', { class: 'fc-face fc-back' },
+    ttsBtn(reviewSpeech(gi), 'fc-say'),
+    ansPic ? h('div', { class: 'fc-pic' }, mediaEl(ansPic)) : null,
+    ans ? h('div', { class: 'fc-text fc-ans' }, ans) : null,
+    written ? h('div', { class: 'rv-written' }, h('span', { class: 'rv-written-label', html: ICO.pen + '<span>Twój tekst</span>' }), h('div', { text: written })) : null,
+    noteEl(noteRow(gi), 'fc-note'),
+    h('div', { class: 'rv-rate fc-rate' }, diffWidget(gi)));
+  const m = h('div', { class: 'fc-mover' + (enter ? ' is-enter' : ''), 'data-depth': 0 },   // is-enter: ta sama karta wraca, gdy nie ma innych
+    h('div', { class: 'fc-card', role: 'button', tabindex: '0', 'aria-label': 'Odwróć kartę',
+      onclick: e => { if (m._moved) m._moved = false; else if (!e.target.closest(FC_OWN)) fcFlip(); } }, fcFront(gi), back),
+    h('span', { class: 'fc-stamp is-yes', text: 'Wiem' }),
+    h('span', { class: 'fc-stamp is-no', text: 'Jeszcze nie' }));
+  fcDrag(m);
+  return m;
+}
+const FC_OWN = 'button, a, input, textarea, .note, .rv-chips, .rv-written, .diff';   // klik w nie nie odwraca karty
+/* Przeciaganie odwroconej karty w bok; pionowy ruch zostaje dla przewijania strony. */
+function fcDrag(m) {
+  let p = null;
+  m.addEventListener('pointerdown', e => {
+    m._moved = false;
+    if (fc.flipped && !fc.busy && !e.button && !e.target.closest(FC_OWN)) p = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, on: false };
+  });
+  m.addEventListener('pointermove', e => {
+    if (!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (!p.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { p = null; return; }
+      if (Math.abs(dx) < 8) return;
+      p.on = true; p.z = m.getBoundingClientRect().width / m.offsetWidth || 1;   // fitScreen: ruch w pikselach karty
+      m.setPointerCapture(p.id);
+      m.classList.add('is-drag');
+      getSelection().removeAllRanges();   // bez zaznaczania tekstu i okienka slownika
+    }
+    p.dx = dx / p.z;
+    fcPose(m, p.dx);
+  });
+  const end = e => {
+    if (!p || e.pointerId !== p.id) return;
+    const { on, dx } = p;
+    p = null;
+    if (!on) return;
+    m._moved = true;
+    m.classList.remove('is-drag');
+    if (Math.abs(dx) > Math.min(110, m.offsetWidth * .25)) fcRate(dx > 0);
+    else fcPose(m, 0);
+  };
+  m.addEventListener('pointerup', end);
+  m.addEventListener('pointercancel', end);
+}
+function fcPose(m, dx) {
+  m.style.transform = dx ? 'translateX(' + dx + 'px) rotate(' + dx / 22 + 'deg) rotateY(' + dx / 40 + 'deg)' : '';
+  m.style.setProperty('--yes', Math.max(0, Math.min(1, dx / 90)));
+  m.style.setProperty('--no', Math.max(0, Math.min(1, -dx / 90)));
+}
+function fcEnd() {
+  const hard = [...fc.again], first = fc.total - hard.length;
+  return h('div', { class: 'fc-end' },
+    h('div', { class: 'fc-end-title', text: 'Cała talia powtórzona!' }),
+    h('p', { class: 'fc-end-sub', text: 'Za pierwszym razem: ' + first + ' z ' + fc.total + '.' }),
+    h('div', { class: 'fc-btns' },
+      hard.length ? h('button', { type: 'button', class: 'pill-btn is-primary', html: ICO.review + '<span>Jeszcze raz trudne (' + hard.length + ')</span>', onclick: () => fcStart(hard) }) : null,
+      h('button', { type: 'button', class: 'pill-btn', html: ICO.review + '<span>Od nowa, w innej kolejności</span>', onclick: () => fcStart(shuffled(fc.all, Math.random)) })));
+}
+function fcFlip() {
+  const wrap = $('#rvResult .fc');
+  if (!wrap || !fc.queue.length || fc.busy) return;
+  fc.flipped = !fc.flipped;
+  wrap.classList.toggle('is-flipped', fc.flipped);
+  playNow(fc.flipped ? 'reveal' : 'cover');
+}
+/* Karta odlatuje w bok, nastepne przesuwaja sie do przodu; potem talia rysuje sie od nowa. */
+function fcRate(ok) {
+  const wrap = $('#rvResult .fc'), top = wrap && $('.fc-mover[data-depth="0"]', wrap);
+  if (!top || !fc.flipped || fc.busy) return;
+  fc.future = [];
+  fcStep(fc.past);
+  fc.busy = true; fc.flipped = false;
+  const gi = fc.queue.shift();
+  if (ok) fc.known++; else { fc.again.add(gi); fc.queue.push(gi); }
+  playNow(ok ? 'hint' : 'cover');
+  top.classList.remove('is-drag');
+  top.classList.add('is-gone');
+  fcPose(top, 0);
+  top.style.setProperty(ok ? '--yes' : '--no', 1);
+  top.style.transform = 'translateX(' + (ok ? 70 : -70) + '%) translateY(-3%) rotate(' + (ok ? 14 : -14) + 'deg)';
+  fc.enter = !$('.fc-mover[data-depth="1"]', wrap);
+  $$('.fc-mover', wrap).forEach(m => { if (m !== top) m.dataset.depth = m.dataset.depth - 1; });
+  wrap.classList.remove('is-flipped');
+  $('.fc-head', wrap).replaceWith(fcHead());
+  $('.fc-tools', wrap).replaceWith(fcTools());
+  setTimeout(() => {
+    fc.busy = false;
+    fcRender();
+    if (!fc.queue.length) { playNow('taskdone'); confettiFire(); }
+  }, 430);
+}
+/* W druku powtorka jest zawsze lista (druk samej powtorki ustawia to w printReview). */
+let printCards = false;
+addEventListener('beforeprint', () => { if (reviewMode === 'cards') { printCards = true; reviewMode = 'list'; buildReview(); } });
+addEventListener('afterprint', () => { if (printCards) { printCards = false; reviewMode = 'cards'; buildReview(); } });
+/* Gdy fiszki sa na ekranie: spacja albo Enter odwraca karte, strzalki oceniaja, Ctrl+Z cofa, Ctrl+Y (Ctrl+Shift+Z) ponawia. */
+document.addEventListener('keydown', e => {
+  const wrap = !editing && reviewMode === 'cards' && reviewOpen() && $('#rvResult .fc');
+  if (!wrap || e.altKey || e.target.matches('input, textarea, select')) return;
+  const r = wrap.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  if (e.ctrlKey || e.metaKey) {
+    const k = e.key.toLowerCase();
+    if (k === 'z' || k === 'y') { e.preventDefault(); fcTravel(k === 'z' && !e.shiftKey); }
+    return;
+  }
+  if (!$('.fc-card', wrap)) return;
+  if ((e.key === ' ' || e.key === 'Enter') && !e.target.matches('button, a')) { e.preventDefault(); fcFlip(); }
+  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && fc.flipped) { e.preventDefault(); fcRate(e.key === 'ArrowRight'); }
+});
 
 function reviewCount() {
   const el = $('#rvCount');
@@ -4797,9 +5145,16 @@ function toggleReview(force) {
   t.classList.toggle('is-open', open);
   if (open) buildReview();
 }
+/* Przelacznik opcji w powtorce: szara szyna, wybrana opcja w kolorze karty. */
+function rvSwitch(cls, label, key, opts, cur, pick) {
+  return h('div', { class: 'rv-sort ' + cls }, h('span', { text: label + ':' }),
+    h('div', { class: 'rv-seg', role: 'group', 'aria-label': label }, opts.map(([v, text]) =>
+      h('button', { type: 'button', class: v === cur ? 'is-sel' : null, ['data-' + key]: v, 'aria-pressed': String(v === cur), text, onclick: () => pick(v) }))));
+}
 function setReviewSort(m) {
   reviewSort = m;
-  $$('.rv-sort button').forEach(b => b.classList.toggle('is-sel', b.dataset.sort === m));
+  if (m === 'random') reviewSeed = Date.now() % 1e9;   // kazde klikniecie „losowo” tasuje od nowa
+  $$('.rv-sort button[data-sort]').forEach(b => { b.classList.toggle('is-sel', b.dataset.sort === m); b.setAttribute('aria-pressed', String(b.dataset.sort === m)); });
   buildReview();
 }
 function syncRevealAll() {
@@ -4807,7 +5162,9 @@ function syncRevealAll() {
   if (!b) return;
   const covered = !!$('#rvResult .wsc.is-covered');
   b.hidden = !$('#rvResult .wsc');
-  b.innerHTML = (covered ? ICO.eye : ICO.eyeOff) + '<span>' + (covered ? 'Pokaż wszystkie' : 'Zasłoń wszystkie') + '</span>';
+  b.innerHTML = covered ? ICO.eye : ICO.eyeOff;
+  b.title = covered ? 'Pokaż wszystkie odpowiedzi' : 'Zasłoń wszystkie odpowiedzi';
+  b.setAttribute('aria-label', b.title);
 }
 function revealAll() {
   const open = !!$('#rvResult .wsc.is-covered');
@@ -4815,10 +5172,12 @@ function revealAll() {
   sound('tap');
 }
 function printReview() {
+  const mode = reviewMode;   // drukuje sie zawsze lista
+  reviewMode = 'list';
   toggleReview(true);
   $$('#rvResult .wsc').forEach(b => barOpen(b, true));
   document.body.classList.add('print-review');
-  const done = () => { document.body.classList.remove('print-review'); window.removeEventListener('afterprint', done); };
+  const done = () => { document.body.classList.remove('print-review'); window.removeEventListener('afterprint', done); reviewMode = mode; buildReview(); };
   window.addEventListener('afterprint', done);
   setTimeout(() => window.print(), 60);
 }
@@ -5036,37 +5395,12 @@ function mediaChanged(host) {
 }
 
 /* Obrazek w kadrze k = [szerokosc %, proporcja kadru, x %, y %, rozmiar, ksztalt]. Rozmiar 1 = obrazek wypelnia kadr
-   (domyslnie dla zdjec), mniej = mniejszy, z tlem dookola, wiecej = powiekszony. Rozmiar 0 = caly obrazek z marginesem (domyslnie dla ikonek).
+   (domyslnie dla zdjec), mniej = mniejszy, z tlem dookola, wiecej = powiekszony. Rozmiar 0 = caly obrazek z marginesem (domyslnie dla SVG).
    Ksztalt tylko na kafelku, gdy ma byc inny niz w sekcji (0 = dowolny). W trybie edycji przeciaganie przesuwa
    obrazek, uchwyt w rogu zmienia rozmiar (na kafelku: obrazka w polu), uchwyt na dole przycina wysokosc. */
-/* Ikonka (domyslnie cala, z marginesem) czy zdjecie (domyslnie wypelnia kadr)? JPG to zdjecie, a reszte
-   (SVG, PNG, GIF, WebP) sprawdzamy: przezroczyste brzegi = ikonka. Gdy sie nie da sprawdzic (obcy adres): ikonka. */
-const ICONS = new Map();
-function lookOf(name, src) {
-  const ext = ((/^data:image\/(\w+)/.exec(src) || /\.(\w+)(\?|$)/.exec(name) || [])[1] || '').toLowerCase();
-  return /^(jpe?g|bmp)$/.test(ext) ? false : ICONS.get(src);   // undefined: jeszcze nie wiadomo
-}
-function checkLook(src) {
-  return new Promise(done => {
-    const t = new Image(), end = v => { ICONS.set(src, v); done(v); };
-    if (/^https?:/.test(src)) t.crossOrigin = 'anonymous';
-    t.onerror = () => end(true);
-    t.onload = () => {
-      try {
-        const n = 24, c = h('canvas', { width: n, height: n }), x = c.getContext('2d');
-        x.drawImage(t, 0, 0, n, n);
-        const d = x.getImageData(0, 0, n, n).data;
-        let clear = 0;
-        for (let p = 0; p < n * n; p++) if ((p < n || p >= n * n - n || p % n === 0 || p % n === n - 1) && d[p * 4 + 3] < 250) clear++;
-        end(clear > (4 * n - 4) / 4);   // co najmniej czwarta czesc brzegu
-      } catch (e) { end(true); }
-    };
-    t.src = src;
-  });
-}
 function cropEl(host, i, name, src, crop) {
   let k = crop ? crop.split(',').map(Number) : null;
-  const img = h('img', { src: src, alt: '', draggable: 'false' });
+  const img = h('img', { src: src, alt: '', draggable: editing ? 'false' : null });   // na karcie obrazek da sie przeciagnac na pulpit albo do Canvy
   const fr = h('div', { class: 'md-img' }, img);
   /* Adres bez rozszerzenia, ktory nie jest obrazkiem, to zwykle nagranie. */
   img.onerror = () => { if (/^https?:/.test(src) && !/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(name.split('?')[0])) fr.replaceWith(playerEl('audio', src, name)); else lose(name); };
@@ -5075,11 +5409,7 @@ function cropEl(host, i, name, src, crop) {
     const m = getComputedStyle(fr).aspectRatio.match(/([\d.]+)\s*\/\s*([\d.]+)/);
     return m ? m[1] / m[2] : fr.offsetHeight ? fr.offsetWidth / fr.offsetHeight : (k && k[1]) || ratio();
   };
-  let icon = lookOf(name, src), onLook = () => {};
-  if (icon === undefined) {
-    icon = true;
-    checkLook(src).then(v => { if (v !== icon) { icon = v; place(); onLook(); } });
-  }
+  const icon = /\.svg(\?|$)/i.test(name) || /^data:image\/svg/.test(src);   // SVG to zwykle ikonka: domyslnie cala, z marginesem
   const autoSize = () => { const q = ratio() / frameRatio(); return .9 * Math.min(q, 1 / q); };
   /* Szerokosc i wysokosc obrazka w % kadru przy rozmiarze s. */
   const boxOf = s => { const q = ratio() / frameRatio(); return [s * Math.max(1, q) * 100, s * Math.max(1, 1 / q) * 100]; };
@@ -5134,7 +5464,7 @@ function cropEl(host, i, name, src, crop) {
   append(fr, [cut, grip]);
   let from = null;   // stan z chwili chwycenia
   fr.addEventListener('pointerdown', e => {
-    from = { x: e.clientX, y: e.clientY, w: fr.offsetWidth, h: fr.offsetHeight, on: e.target, k: k ? k.slice() : [0, 0, 50, 50, 1], s: size(),
+    from = { x: e.clientX, y: e.clientY, z: fr.getBoundingClientRect().width / fr.offsetWidth || 1, w: fr.offsetWidth, h: fr.offsetHeight, on: e.target, k: k ? k.slice() : [0, 0, 50, 50, 1], s: size(),
       tile: !!fr.closest('.is-tile > .slot:not(:last-child)'), box: boxOf(size()) };
     fr.setPointerCapture(e.pointerId);
   });
@@ -5142,7 +5472,7 @@ function cropEl(host, i, name, src, crop) {
   const shift = (v, d, len, part) => Math.abs(100 - part) < 1 ? v : limit(v + d / len * 100 * 100 / (100 - part), 0, 100);
   fr.addEventListener('pointermove', e => {
     if (!from) return;
-    const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    const dx = (e.clientX - from.x) / from.z, dy = (e.clientY - from.y) / from.z;   // ruch myszy w pikselach karty (fitScreen)
     if (from.on === grip && from.tile) { resize(from.s * (from.w + dx) / from.w); return; }
     if (from.on === grip) {
       /* Obrazek nad sekcja stoi na srodku, wiec rosnie w obie strony. */
@@ -5170,8 +5500,7 @@ function cropEl(host, i, name, src, crop) {
   const zoom = h('input', { type: 'range', min: '0.2', max: '4', step: '0.01', 'aria-label': 'Rozmiar',
     title: 'W lewo: mniejszy, cały widoczny. W prawo: powiększony.', oninput: () => resize(+zoom.value), onchange: step });
   zoom.value = size();
-  onLook = () => { zoom.value = size(); };
-  img.addEventListener('load', onLook);
+  img.addEventListener('load', () => { zoom.value = size(); });
   requestAnimationFrame(() => { zoom.value = size(); });
   /* Poza kafelkami: cala szerokosc z rozsadna wysokoscia, drugie klikniecie wraca do obrazka bez kadru. */
   const full = k && k[0] === 100;
@@ -5282,7 +5611,7 @@ function editRow(u, gi, i) {
   const r = ROWS[gi], names = SLOT_NAMES[u.type] || ['Polecenie', 'Odpowiedź'], text = u.type === 'text', link = u.type === 'links';
   const el = h('div', { class: 'item ed-row' + (TILES.includes(u.type) ? ' is-tile' : '') },
     slotEl((u.rows.length > 1 ? i + 1 + '. ' : '') + names[0], link ? null : r, names[0] === 'Obrazek' ? null : fieldEl(() => r.pl, v => setText(gi, v, enText(r)), names[0]), link),
-    slotEl(names[1], link ? null : text ? r : r.ans, fieldEl(() => enText(r), v => setText(gi, r.pl, v), names[1], text ? ' ed-rich' : ''), link || text),
+    slotEl(names[1], link ? null : text || names[0] === 'Obrazek' ? r : r.ans, fieldEl(() => enText(r), v => setText(gi, r.pl, v), names[1], text ? ' ed-rich' : ''), link || text || names[0] === 'Obrazek'),   // przy podpisie obrazek wklejony do pola trafia na obrazek
     DECOYS.includes(u.type) ? slotEl('Pułapki', null, fieldEl(() => r.distractors.join(' | '), v => { r.distractors = v.split('|').map(x => x.trim()).filter(Boolean); }, 'Pułapki, oddzielone |'), true)
       : u.type === 'pick' ? slotEl('Złe obrazki', decoyHost(r)) : null,
     link ? null : slotEl('Notatka', r.pics, fieldEl(() => r.note, v => { r.note = v; }, 'Notatka')));
@@ -5528,19 +5857,52 @@ function reviewEl() {
           lvBox('0', 'bez oznaczenia'),
           LEVEL_ORDER.map(L => lvBox(String(L), LEVELS[L].name, LEVELS[L].ico, LEVELS[L].color, L !== 3))),
         h('div', { class: 'rv-toolbar' },
-          h('div', { class: 'rv-sort diff-only' }, h('span', { text: 'Kolejność:' }),
-            h('button', { type: 'button', class: 'is-sel', 'data-sort': 'level', text: 'wg oznaczenia', onclick: () => setReviewSort('level') }),
-            h('button', { type: 'button', 'data-sort': 'hist', text: 'jak w karcie', onclick: () => setReviewSort('hist') })),
+          rvSwitch('rv-mode', 'Widok', 'mode', [['list', 'lista'], ['cards', 'fiszki']], reviewMode, setReviewMode),
+          rvSwitch('diff-only', 'Kolejność', 'sort', [['level', 'wg oznaczenia'], ['hist', 'jak w karcie'], ['random', 'losowo']], reviewSort, setReviewSort),
           h('div', { class: 'rv-tools' },
-            h('button', { type: 'button', class: 'pill-btn', id: 'rvRevealAll', hidden: true, html: ICO.eye + '<span>Pokaż wszystkie</span>', onclick: revealAll }),
-            h('button', { type: 'button', class: 'pill-btn', html: ICO.print + '<span>Drukuj powtórkę</span>', onclick: printReview }))),
-        h('p', { class: 'rv-hint', text: 'Kliknij odpowiedź, żeby odsłonić ją do tego miejsca, albo przeciągnij po niej. Strzałki ← → odsłaniają po literze.' }),
+            h('button', { type: 'button', class: 'ibtn ibtn-sm', id: 'rvRevealAll', hidden: true, html: ICO.eye, onclick: revealAll }),
+            h('button', { type: 'button', class: 'ibtn ibtn-sm', title: 'Drukuj powtórkę', 'aria-label': 'Drukuj powtórkę', html: ICO.print, onclick: printReview }))),
+        h('p', { class: 'rv-hint', id: 'rvHint' }),
         h('div', { class: 'rv-print-legend' }, LEVEL_ORDER.map(L => h('span', { class: 'legend-item' }, h('span', { class: 'lv-chip', style: '--lc:' + LEVELS[L].color, html: LEVELS[L].ico }), LEVELS[L].name))),
         h('div', { id: 'rvResult' }),
         h('div', { class: 'rv-finish', id: 'rvFinish', hidden: true },
           h('button', { type: 'button', class: 'pill-btn is-primary', html: ICO.check + '<span>Gotowe, świętujmy</span>', onclick: () => { $('#rvFinish').hidden = true; showFinale(); } })))));
 }
 
+/* Dopasowanie do ekranu: karta rosnie proporcjonalnie, jak po Ctrl +. Cztery poziomy: zwykly rozmiar, dwa posrednie
+   i cala szerokosc okna z malym marginesem; procenty licza sie od szerokosci okna, wiec proporcje zawsze zostaja.
+   Przycisk w pasku otwiera wybor poziomu. Na waskim ekranie, na telefonie i w druku karta ma zwykly rozmiar. */
+const FIT_LEVELS = [['Zwykły rozmiar', 0], ['Większy', 1 / 3], ['Duży', 2 / 3], ['Cały ekran', 1]];
+let fitLevel = Math.min(3, Math.max(0, parseInt(LS.get('ws-fit-level') || '2', 10) || 0));
+const fitFull = () => Math.max(1, Math.min(1.8, (document.documentElement.clientWidth - 64) / 980));
+const fitZoom = lv => 1 + (fitFull() - 1) * FIT_LEVELS[lv][1];
+function fitScreen() {
+  document.documentElement.style.setProperty('--fit', +fitZoom(fitLevel).toFixed(3));
+  const b = $('#fitBtn');
+  if (b) {
+    b.classList.toggle('is-on', fitLevel > 0);
+    b.title = 'Rozmiar karty: ' + FIT_LEVELS[fitLevel][0].toLowerCase() + ' (' + Math.round(fitZoom(fitLevel) * 100) + '%)';
+  }
+  hideFitMenu();
+}
+function setFit(lv) { fitLevel = lv; LS.set('ws-fit-level', String(lv)); sound('tap'); fitScreen(); }
+let fitMenu = null;
+function hideFitMenu() { if (fitMenu) { fitMenu.remove(); fitMenu = null; $('#fitBtn').setAttribute('aria-expanded', 'false'); } }
+/* Lista poziomow pod przyciskiem; przy kazdym widac, ile procent da na tym ekranie. */
+function toggleFitMenu() {
+  if (fitMenu) return hideFitMenu();
+  const b = $('#fitBtn'), r = b.getBoundingClientRect();
+  fitMenu = h('div', { class: 'fit-menu', role: 'menu', style: 'top:' + Math.round(r.bottom + 8) + 'px;right:' + Math.round(document.documentElement.clientWidth - r.right) + 'px' },
+    FIT_LEVELS.map(([name], lv) => h('button', { type: 'button', role: 'menuitemradio', 'aria-checked': String(lv === fitLevel), class: lv === fitLevel ? 'is-sel' : null,
+      onclick: () => setFit(lv) }, h('span', { text: name }), h('span', { class: 'fit-pct', text: Math.round(fitZoom(lv) * 100) + '%' }))));
+  document.body.appendChild(fitMenu);
+  b.setAttribute('aria-expanded', 'true');
+  $('.is-sel', fitMenu).focus();
+}
+addEventListener('resize', fitScreen);
+addEventListener('scroll', hideFitMenu, { passive: true });
+document.addEventListener('pointerdown', e => { if (fitMenu && !fitMenu.contains(e.target) && !e.target.closest('#fitBtn')) hideFitMenu(); });
+document.addEventListener('keydown', e => { if (fitMenu && e.key === 'Escape') { hideFitMenu(); $('#fitBtn').focus(); } });
 function setBar(mini) {
   const b = $('#barBtn');
   $('#progress').classList.toggle('is-mini', mini);
@@ -5559,6 +5921,7 @@ function boot() {
     RATER ? null : h('button', { type: 'button', class: 'ibtn ibtn-sm', title: 'Otwórz kopię prowadzącego w drugim oknie', 'aria-label': 'Kopia prowadzącego', html: ICO.teacher, onclick: openRaterCopy }),
     h('button', { type: 'button', class: 'ibtn ibtn-sm js-dict', 'aria-label': 'Słownik', html: ICO.book, onclick: toggleDict }),
     h('button', { type: 'button', class: 'ibtn ibtn-sm js-sound', onclick: toggleSound }),
+    h('button', { type: 'button', class: 'ibtn ibtn-sm ibtn-toggle', id: 'fitBtn', 'aria-label': 'Rozmiar karty', 'aria-haspopup': 'menu', 'aria-expanded': 'false', html: ICO.expand, onclick: toggleFitMenu }),
     RATER ? null : h('button', { type: 'button', class: 'ibtn ibtn-sm ibtn-toggle', id: 'editBtn', title: 'Tryb edycji', 'aria-label': 'Tryb edycji', html: ICO.pen, onclick: toggleEdit }),
     h('button', { type: 'button', class: 'ibtn ibtn-sm', id: 'barBtn', html: CHEVRON, onclick: () => setBar(!$('#progress').classList.contains('is-mini')) }));
 
@@ -5618,6 +5981,7 @@ function boot() {
   $$('.edit-steps button').forEach((b, i) => { b.id = ['undoBtn', 'redoBtn'][i]; });
   if (RATER) paintEye($('#eyeBtn'), false, 'Ukryj oznaczenia na karcie ucznia', 'Pokaż oznaczenia na karcie ucznia');
   else paintEye($('#eyeBtn'), !diffHidden, 'Ukryj oznaczenia', 'Pokaż oznaczenia');
+  fitScreen();
   setBar(LS.get('ws-bar-hidden') === '1');
   setSoundIcon();
   dictOn = LS.get(DICT_KEY) !== '0';
@@ -6370,7 +6734,7 @@ function makeSecRow(key) {
   }
   if (base === 'matching') {
     fields.push(h('div', { class: 'f-row' }, h('span', { class: 'label', text: 'Trudniej' }),
-      h('div', { style: 'padding-top:.45rem' }, checkbox(secConf(key).hide, on => { sec(key).hide = on; persist(); }, 'Ukryj część słów w prawej kolumnie'))));
+      h('div', { style: 'padding-top:.45rem' }, checkbox(secConf(key).hide, on => { sec(key).hide = on; persist(); }, 'Na początku ukryj część słów w prawej kolumnie'))));
   }
   if (base === 'quiz' || base === 'pick') {
     const seg = h('div', { class: 'seg' }, [3, 4, 5, 6].map(n => h('button', { type: 'button', 'data-n': n, text: String(n) })));
