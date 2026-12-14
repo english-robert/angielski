@@ -346,11 +346,11 @@ button.mat-h:hover h2{text-decoration:underline;text-decoration-thickness:3px;te
 .mk-star{--k:#e0a800}.mk-rev{--k:#7048e8}.mk-mid{--k:#e67700}.mk-ok{--k:#12a150}
 .mk.on:not(.mk-star){background:var(--k);color:#fff}
 /* oznaczenia na kartach: na dole pośrodku, w ciemniejszym pasku; niezaznaczone to białe ikony,
-   zaznaczone dostają łagodny, jasny odcień swojego koloru (gwiazdka się wypełnia) */
+   zaznaczone mają pełny kolor oznaczenia, odrobinę rozjaśniony, i białą ikonę (gwiazdka się wypełnia) */
 .e-mk{position:absolute!important;bottom:1.1rem;left:50%;transform:translateX(-50%);z-index:1}
 .e-card .mk-box,.b-card .mk-box{padding:4px;border-radius:16px;background:rgba(0,0,0,.12)}
 .e-card .mk,.b-card .mk{color:rgba(255,255,255,.8)}
-.e-card .mk.on,.b-card .mk.on{background:color-mix(in srgb,var(--k) 22%,#fff);color:color-mix(in srgb,var(--k) 85%,#000)}
+.e-card .mk.on,.b-card .mk.on{background:color-mix(in srgb,var(--k) 85%,#fff);color:#fff}
 .e-card .mk-star.on svg,.b-card .mk-star.on svg{fill:currentColor}
 .b-card-f{display:flex;justify-content:center}
 /* przycisk oznaczeń w wierszu: pokazuje obecny stan, a klik wysuwa obok pasek ikon */
@@ -2459,9 +2459,11 @@ const eTexts=o=>{if(o.q)return{main:o.q,other:o.a};const m=(E.lang==='pl'&&o.pl)
    status: „Bez opanowanych” albo dowolny zestaw z „Do powtórki”, „Prawie”, „Opanowane” (wyrażenie pasuje do któregokolwiek);
    gwiazdka i historia: dodatkowe zawężenie (wyrażenie musi mieć gwiazdkę / być w historii); „Wszystkie” czyści filtry */
 const ST_F={noOk:o=>o.st!=='ok',rev:o=>o.st==='rev',mid:o=>o.st==='mid',ok:o=>o.st==='ok'};
+/* flLoad działa przy tworzeniu E, zanim powstanie ST_F, dlatego statusy sprawdza wyrażenie regularne */
 function flLoad(){
-  const f=loadJSON('ruletka-filtry',null);if(f&&Array.isArray(f.st))return{st:f.st.filter(k=>k in ST_F),star:!!f.star,hist:!!f.hist};
-  const o=store.get('ruletka-losuj-z');return{st:/^(noOk|rev|mid|ok)$/.test(o)?[o]:[],star:o==='star',hist:o==='hist'};
+  const ok=k=>/^(noOk|rev|mid|ok)$/.test(k),f=loadJSON('ruletka-filtry',null);
+  if(f&&Array.isArray(f.st))return{st:f.st.filter(ok),star:!!f.star,hist:!!f.hist};
+  const o=store.get('ruletka-losuj-z');return{st:ok(o)?[o]:[],star:o==='star',hist:o==='hist'};
 }
 const pass=(i,f=E.fl)=>(!f.st.length||f.st.some(k=>ST_F[k](E.items[i])))&&(!f.star||E.stars.includes(i))&&(!f.hist||E.hist.includes(i));
 const flKeys=()=>[...E.fl.st,E.fl.star&&'star',E.fl.hist&&'hist'].filter(Boolean);
